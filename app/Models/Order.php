@@ -58,7 +58,7 @@ class Order extends Model
 
     public function trackUrl(): string
     {
-        return url('/comanda/'.$this->public_token);
+        return u('/comanda/'.$this->public_token);
     }
 
     public function logEvent(string $type, ?string $from, ?string $to, ?string $message = null, bool $public = false): void

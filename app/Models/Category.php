@@ -32,7 +32,7 @@ class Category extends Model
 
     public function url(): string
     {
-        return url('/categorie-produs/'.$this->path).'/';
+        return u('/categorie-produs/'.$this->path).'/';
     }
 
     /** @return list<int> ID-ul propriu + toți descendenții */

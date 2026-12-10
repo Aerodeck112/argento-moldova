@@ -1,7 +1,53 @@
 <?php
 
+use App\Http\Controllers\Shop\AccountController;
+use App\Http\Controllers\Shop\CartController;
+use App\Http\Controllers\Shop\CatalogController;
+use App\Http\Controllers\Shop\CheckoutController;
+use App\Http\Controllers\Shop\PageController;
+use App\Http\Controllers\Shop\SeoController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// --- Magazin public (adresele WooCommerce existente sunt păstrate) ---
+Route::get('/', [CatalogController::class, 'home']);
+Route::get('/magazin', [CatalogController::class, 'shop']);
+Route::get('/categorie-produs/{path}', [CatalogController::class, 'category'])->where('path', '[a-z0-9\-/]+');
+Route::get('/brand/{slug}', [CatalogController::class, 'brand']);
+Route::get('/produs/{slug}', [CatalogController::class, 'product']);
+Route::get('/cautare', [CatalogController::class, 'search']);
+
+Route::get('/cos', [CartController::class, 'show']);
+Route::post('/cos/adauga', [CartController::class, 'add'])->middleware('throttle:60,1');
+Route::post('/cos/actualizeaza', [CartController::class, 'update']);
+
+Route::get('/finalizare', [CheckoutController::class, 'show']);
+Route::post('/finalizare/calcul', [CheckoutController::class, 'quote']);
+Route::post('/finalizare', [CheckoutController::class, 'place'])->middleware('throttle:10,1');
+Route::get('/comanda/{token}', [CheckoutController::class, 'track'])->where('token', '[A-Za-z0-9]{48}');
+Route::post('/comanda/{token}/accept-transport', [CheckoutController::class, 'acceptQuote'])->where('token', '[A-Za-z0-9]{48}');
+Route::match(['get', 'post'], '/urmarire-comanda', [CheckoutController::class, 'trackForm'])->middleware('throttle:20,1');
+
+Route::get('/plata-si-livrare', [PageController::class, 'delivery']);
+Route::get('/contact', [PageController::class, 'contact']);
+Route::get('/despre-noi', [PageController::class, 'about']);
+Route::get('/parteneriat/{lang?}', [PageController::class, 'partner'])->where('lang', 'ru');
+Route::post('/parteneriat', [PageController::class, 'partnerSubmit'])->middleware('throttle:6,1');
+
+Route::get('/contul-meu', [AccountController::class, 'show'])->name('login');
+Route::post('/contul-meu/autentificare', [AccountController::class, 'login'])->middleware('throttle:8,1');
+Route::post('/contul-meu/inregistrare', [AccountController::class, 'register'])->middleware('throttle:6,1');
+Route::post('/contul-meu/iesire', [AccountController::class, 'logout']);
+Route::middleware('auth')->group(function () {
+    Route::post('/contul-meu/profil', [AccountController::class, 'updateProfile']);
+    Route::post('/contul-meu/adrese', [AccountController::class, 'saveAddress']);
+    Route::post('/contul-meu/adrese/{address}/sterge', [AccountController::class, 'deleteAddress']);
+    Route::post('/contul-meu/comenzi/{order}/repeta', [AccountController::class, 'reorder']);
 });
+
+Route::get('/robots.txt', [SeoController::class, 'robots']);
+Route::get('/sitemap.xml', [SeoController::class, 'index']);
+Route::get('/sitemap-{type}.xml', [SeoController::class, 'map'])->where('type', '[a-z]+');
+
+require __DIR__.'/portal.php';
+
+Route::fallback([PageController::class, 'fallback']);

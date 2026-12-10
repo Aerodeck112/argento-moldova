@@ -27,7 +27,7 @@ final class MediaSync
         foreach ($q->cursor() as $m) {
             $changed = false;
             if ($force || $m->status !== 'ok' || ! is_file($this->root().'/'.$m->path)) {
-                $r = $this->fetch($m->source_url, $m->path);
+                $r = $this->fetch($m->source_url, $m->path, $force);
                 $m->fill(['status' => $r['status'], 'error' => $r['error'], 'bytes' => $r['bytes'], 'sha256' => $r['sha256'], 'mime' => $r['mime'], 'width' => $r['width'], 'height' => $r['height']]);
                 $stats[$r['status']]++;
                 $changed = true;
@@ -37,7 +37,7 @@ final class MediaSync
             $rend = $m->renditions ?? [];
             foreach ($rend as $k => $info) {
                 if ($force || ($info['status'] ?? '') !== 'ok' || ! is_file($this->root().'/'.$info['path'])) {
-                    $r = $this->fetch($info['source_url'], $info['path']);
+                    $r = $this->fetch($info['source_url'], $info['path'], $force);
                     $rend[$k] = ['source_url' => $info['source_url'], 'path' => $info['path'], 'status' => $r['status'], 'width' => $r['width'], 'height' => $r['height']];
                     $changed = true;
                 }
@@ -53,11 +53,16 @@ final class MediaSync
     }
 
     /** @return array{status: string, error: ?string, bytes: ?int, sha256: ?string, mime: ?string, width: ?int, height: ?int} */
-    private function fetch(string $url, string $relPath): array
+    private function fetch(string $url, string $relPath, bool $force = false): array
     {
         $fail = fn (string $status, string $error) => ['status' => $status, 'error' => $error, 'bytes' => null, 'sha256' => null, 'mime' => null, 'width' => null, 'height' => null];
         if (str_contains($relPath, '..')) {
             return $fail('invalid', 'Cale nepermisă.');
+        }
+        // fișier deja copiat (ex. reluare după întrerupere): se verifică local, fără o nouă descărcare
+        $dest = $this->root().'/'.$relPath;
+        if (! $force && is_file($dest) && ($body = file_get_contents($dest)) !== false && ($info = self::probe($body)) !== null) {
+            return ['status' => 'ok', 'error' => null, 'bytes' => strlen($body), 'sha256' => hash('sha256', $body), 'mime' => $info[0], 'width' => $info[1], 'height' => $info[2]];
         }
         try {
             $resp = Http::retry(3, 1000, throw: false)->timeout(60)->withUserAgent('argento-migration')->get($url);
@@ -76,7 +81,6 @@ final class MediaSync
         if ($info === null) {
             return $fail('invalid', 'Conținutul nu este o imagine recunoscută (AVIF/WebP/JPEG/PNG/GIF/SVG).');
         }
-        $dest = $this->root().'/'.$relPath;
         @mkdir(dirname($dest), 0775, true);
         $tmp = $dest.'.part';
         if (file_put_contents($tmp, $body) !== strlen($body) || ! rename($tmp, $dest)) {

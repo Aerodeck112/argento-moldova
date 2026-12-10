@@ -67,6 +67,7 @@ return new class extends Migration
             $t->longText('description')->nullable();
             $t->text('short_description')->nullable();
             $t->json('spec_table')->nullable();      // tabelul tehnic extras din descriere (antet + rânduri)
+            $t->text('keywords')->nullable();        // etichete/sinonime pentru căutare
             $t->text('search_text')->nullable();     // denumire + coduri + dimensiuni + etichete, normalizat fără diacritice
             $t->string('origin_country', 2)->nullable(); // completat numai din informație confirmată
             $t->boolean('origin_confirmed')->default(false);

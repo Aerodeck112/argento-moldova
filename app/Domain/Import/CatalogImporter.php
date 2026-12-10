@@ -279,7 +279,6 @@ final class CatalogImporter
             usort($sources, fn ($a, $b) => [$order[$a['sku']] ?? PHP_INT_MAX, $a['id']] <=> [$order[$b['sku']] ?? PHP_INT_MAX, $b['id']]);
 
             $keep = [];
-            $labels = [];
             foreach ($sources as $pos => $v) {
                 $sku = trim((string) ($v['sku'] ?? '')) ?: null;
                 $row = $sku ? ($bySku[$sku] ?? null) : null;
@@ -329,7 +328,6 @@ final class CatalogImporter
                     'stock_status' => ($v['is_in_stock'] ?? true) ? 'in_stock' : 'out_of_stock',
                 ], 'variant', $v['id'], $sku);
                 $keep[] = $vm->id;
-                $labels[] = trim(($sku ?? '').' '.($row['label'] ?? '').' '.implode(' ', $row['attributes'] ?? []));
 
                 VariantAttribute::query()->where('variant_id', $vm->id)->delete();
                 foreach (($row['attributes'] ?? []) as $name => $value) {
@@ -343,9 +341,11 @@ final class CatalogImporter
                 $this->log('variant', $gone->wc_id, $gone->sku, 'deactivated', 'warn', null, 'Varianta nu mai există în sursă; a fost dezactivată.');
             }
 
-            $tags = implode(' ', array_map(fn ($t) => $t['name'], $p['tags'] ?? []));
-            $cats = implode(' ', array_map(fn ($c) => $c['name'], $p['categories'] ?? []));
-            $m->forceFill(['search_text' => SearchNormalizer::normalize($attrs['name'] ?? $m->name).' '.SearchNormalizer::normalize(implode(' ', $labels).' '.($p['brands'][0]['name'] ?? '').' '.$cats.' '.$tags)])->saveQuietly();
+            $tags = implode(', ', array_map(fn ($t) => html_entity_decode($t['name']), $p['tags'] ?? []));
+            if ($m->keywords !== ($tags ?: null)) {
+                $m->forceFill(['keywords' => $tags ?: null])->saveQuietly();
+            }
+            $m->rebuildSearchText();
             $m->refreshPriceRange();
         }
 

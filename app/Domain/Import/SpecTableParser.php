@@ -102,8 +102,10 @@ final class SpecTableParser
         return match (true) {
             $h === '' => 'ignore',
             (bool) preg_match('/^(POZA|FOTO|IMAGINE)/', $h) => 'ignore',
+            (bool) preg_match('/PRET|PRICE|RON\\b|EUR\\b/', $h) => 'ignore', // prețuri din tabele-sursă (alte monede): nu se afișează
+            (bool) preg_match('/^(DENUMIRE|DENUMRIE)/', $h) => 'name',
             (bool) preg_match('/^COD\b/', $h) => 'sku',
-            (bool) preg_match('/^(DIMENSIUN|MARIME)/', $h) => 'dimension',
+            (bool) preg_match('/^(DIMEN|MARIME)/', $h) => 'dimension',
             (bool) preg_match('/^U\.?\s?M\.?$/', $h) => 'unit',
             (bool) preg_match('/MINIM|\\bMIN\\b/', $h) => 'min_qty',
             (bool) preg_match('/^(CANT|AMBALARE BUC)/', $h) => 'pack_qty',
@@ -162,6 +164,8 @@ final class SpecTableParser
                     switch ($role) {
                         case 'dimension': $dims[] = $v;
                             break;
+                        case 'name': $rec['name'] = $v;
+                            break;
                         case 'unit': $rec['unit'] = mb_strtolower($v);
                             break;
                         case 'packaging': $rec['packaging'] = trim(($rec['packaging'] ? $rec['packaging'].' · ' : '').$v);
@@ -181,8 +185,24 @@ final class SpecTableParser
                     $rec['label'] = implode(' · ', array_unique($dims));
                     $rec['attributes'] = ['Dimensiune' => $rec['label']] + $rec['attributes'];
                 } elseif ($rec['attributes'] !== []) {
-                    $rec['label'] = implode(' · ', array_map(fn ($k, $v) => "{$k} {$v}", array_keys($rec['attributes']), $rec['attributes']));
+                    // coloane A/B/C numerice => „160×98×45”; restul atributelor urmează cu numele lor
+                    $abc = [];
+                    $rest = [];
+                    foreach ($rec['attributes'] as $k => $v) {
+                        if (preg_match('/^[A-E]\b/u', $k) && preg_match('/^\d+([.,]\d+)?$/', $v)) {
+                            $abc[] = $v;
+                        } else {
+                            $rest[] = "{$k} {$v}";
+                        }
+                    }
+                    $rec['label'] = trim(implode('×', $abc).(count($abc) > 1 && $rest ? ' · ' : (count($abc) === 1 ? ' ' : '')).implode(' · ', count($abc) === 1 ? array_map(fn ($k, $v) => "{$k} {$v}", array_keys($rec['attributes']), $rec['attributes']) : $rest));
+                    if (count($abc) === 1) {
+                        $rec['label'] = implode(' · ', array_map(fn ($k, $v) => "{$k} {$v}", array_keys($rec['attributes']), $rec['attributes']));
+                    }
+                } elseif (isset($rec['name'])) {
+                    $rec['label'] = $rec['name'];
                 }
+                unset($rec['name']);
                 $out[$sku] = $rec;
             }
         }
