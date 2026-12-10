@@ -222,14 +222,39 @@ class OrderService
         $order->logEvent('shipping_quote', 'quote_sent', 'quote_accepted', 'Clientul a acceptat costul transportului.', true);
     }
 
+    /** Treceri de stare permise administratorului pentru comanda dată (aprobarea și oferta de transport au fluxuri separate). */
+    public function allowedTransitions(Order $order): array
+    {
+        $map = [
+            'new' => ['confirmed', 'cancelled'],
+            'awaiting_quote' => ['cancelled'],
+            'awaiting_approval' => ['cancelled'],
+            'confirmed' => ['processing', 'cancelled'],
+            'processing' => [$order->delivery_method === 'pickup' ? 'ready_for_pickup' : 'shipped', 'cancelled'],
+            'shipped' => ['completed'],
+            'ready_for_pickup' => ['completed', 'cancelled'],
+        ];
+
+        return $map[$order->status] ?? [];
+    }
+
     public function changeStatus(Order $order, string $to, ?string $message = null, bool $public = true): void
     {
         $from = $order->status;
         if ($from === $to) {
             return;
         }
+        if (! in_array($to, $this->allowedTransitions($order), true)) {
+            throw ValidationException::withMessages(['status' => 'Trecere nepermisă: '.$order->statusLabel().' → '.(Order::STATUS_LABELS[$to] ?? $to).'.']);
+        }
+        if ($to === 'cancelled' && $order->onec_ref) {
+            throw ValidationException::withMessages(['status' => 'Comanda are deja document în 1C ('.$order->onec_ref.'); anularea se face întâi în 1C.']);
+        }
         $order->update(['status' => $to]);
         $order->logEvent('status', $from, $to, $message, $public);
+        if ($to === 'confirmed') {
+            app(AccountingQueue::class)->enqueue($order);
+        }
         if (in_array($to, ['cancelled', 'rejected'], true)) {
             StockReservation::query()->where('order_id', $order->id)->where('status', 'active')->update(['status' => 'released']);
         }
