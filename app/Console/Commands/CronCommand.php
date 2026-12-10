@@ -41,6 +41,8 @@ class CronCommand extends Command
             $this->task('1C: comenzi de reluat', fn () => app(OnecSync::class)->retryDue());
             $this->task('1C: stoc', fn () => $this->due('stock', config('argento.onec.stock_every_minutes')) ? json_encode(app(OnecSync::class)->syncStock()['updated']) : 'nu e scadent');
             $this->task('1C: facturi și plăți', fn () => $this->due('invoices', config('argento.onec.invoices_every_minutes')) ? json_encode(app(OnecSync::class)->syncInvoices()) : 'nu e scadent');
+            $this->task('agenți: apeluri de scadență', fn () => json_encode(app(\App\Services\FieldRules::class)->dueCalls()));
+            $this->task('agenți: poze mașină', fn () => json_encode(app(\App\Services\FieldRules::class)->carPhotos()));
         } finally {
             $lock->release();
         }

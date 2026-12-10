@@ -49,5 +49,6 @@ Route::get('/sitemap.xml', [SeoController::class, 'index']);
 Route::get('/sitemap-{type}.xml', [SeoController::class, 'map'])->where('type', '[a-z]+');
 
 require __DIR__.'/portal.php';
+require __DIR__.'/agent.php';
 
 Route::fallback([PageController::class, 'fallback']);
