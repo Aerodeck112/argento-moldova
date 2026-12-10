@@ -43,7 +43,7 @@ Făcută înainte de oprirea sitului vechi, din sursele publice (WooCommerce Sto
 | Logouri de brand / imagini de categorie | 13 / 50 | `public/media/wc/` (în git) |
 | Etichete | 522 în WordPress, 439 folosite | instantaneu |
 | Imagini de produs | 723 fișiere valide + miniaturi (2.152 fișiere, 109 MB) | `public/media/wc/` (în git) |
-| Lista bibliotecii media | 3.799 intrări, ~1,66 GB | `wp-media.json.gz` (lista); fișierele se descarcă separat în `storage/app/wp-archive/` și **nu** sunt în git |
+| Biblioteca media completă | 3.799 intrări în listă; **3.349 fișiere descărcate (1,3 GB)**; 443 răspund 404 și 5 sunt goale chiar pe situl vechi | lista: `wp-media.json.gz` (în git); fișierele: `storage/app/wp-archive/uploads/` cu `SHA256SUMS`, **numai în mediul de lucru, nu în git** |
 | Documente atașate produselor (fișe tehnice, DoP, cataloage) | 134 fișiere la 153 de produse | numai lista: `product-documents.json.gz` |
 
 Ce **nu** s-a putut copia din exterior:
