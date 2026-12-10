@@ -201,4 +201,16 @@ class B2bApprovalTest extends TestCase
         $this->assertFalse(Settings::ibanValid('RO49AAAA1B31007593840000'));
         $this->assertFalse(Settings::ibanValid('MD24AG00022510001310416'));
     }
+
+    public function test_limita_de_expunere_avertizeaza_fara_sa_blocheze(): void
+    {
+        [$order, $c] = $this->b2bOrder();
+        $this->assertNull($c->exposure()['limit_minor']);
+        $c->update(['credit_limit_minor' => 50000]);
+        app(ApprovalService::class)->decideOrder($order, $this->user('admin'), 'approved', null);
+        $ex = $c->refresh()->exposure();
+        $this->assertSame(50000, $ex['limit_minor']);
+        $this->assertSame((int) $order->refresh()->total_minor - 50000, $ex['over_limit_minor']);
+        $this->assertSame('confirmed', $order->status, 'Decizia rămâne a administratorului.');
+    }
 }

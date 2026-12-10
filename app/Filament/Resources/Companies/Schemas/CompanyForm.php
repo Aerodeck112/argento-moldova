@@ -29,6 +29,8 @@ class CompanyForm
                 TextInput::make('billing_address')->label('Adresă juridică')->maxLength(500)->columnSpan(2),
                 TextInput::make('contact_phone')->tel()->maxLength(32),
                 TextInput::make('contact_email')->email()->maxLength(190),
+                TextInput::make('credit_limit_minor')->label('Limită de expunere')->numeric()->minValue(0)
+                    ->helperText('Opțional. La aprobarea unei comenzi sau a unor condiții, panoul avertizează când facturile neîncasate plus comenzile nefacturate depășesc limita.'),
                 Toggle::make('pickup_wholesale')->label('Client angro cu ridicare din depozit')
                     ->helperText('Activează verificarea pragurilor angro la comenzile cu ridicare (dacă procentele sunt validate).')->columnSpan(2),
             ]),

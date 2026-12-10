@@ -26,6 +26,7 @@
     </table>
     <div><strong>Expunere curentă:</strong> facturi neîncasate {{ $m($s['exposure']['invoices_minor']) }} · comenzi aprobate nefacturate {{ $m($s['exposure']['orders_minor']) }}
         <span style="color:#737373">({{ $s['exposure']['synced_at'] ? 'solduri 1C la '.\Illuminate\Support\Carbon::parse($s['exposure']['synced_at'])->timezone('Europe/Chisinau')->format('d.m.Y H:i') : 'soldurile din 1C nu au fost încă sincronizate' }})</span></div>
+    @if (($s['exposure']['limit_minor'] ?? null) !== null)<div @if ($s['exposure']['over_limit_minor'] > 0) style="color:#b91c1c;font-weight:700" @endif><strong>Limită de expunere:</strong> {{ $m($s['exposure']['limit_minor']) }}@if ($s['exposure']['over_limit_minor'] > 0) — depășită cu {{ $m($s['exposure']['over_limit_minor']) }}@endif</div>@endif
     @if ($terms->justification)<div><strong>Justificare:</strong> {{ $terms->justification }} <span style="color:#737373">— {{ $terms->proposer?->name }}</span></div>@endif
     <div><strong>Comenzi afectate:</strong>
         @forelse ($s['affected_orders'] as $o) {{ $o['number'] }} ({{ \App\Models\Order::STATUS_LABELS[$o['status']] ?? $o['status'] }}, {{ $o['total_minor'] === null ? 'total nestabilit' : $m($o['total_minor']) }})@if (! $loop->last); @endif

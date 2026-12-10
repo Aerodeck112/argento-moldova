@@ -21,6 +21,13 @@
     @if ($problems)
         <div class="c warn"><strong>Nu poate fi trimisă în 1C:</strong> {{ implode('; ', $problems) }}.</div>
     @endif
+    @php $ex = $o->company && in_array($o->approval_status, ['pending', 'recheck'], true) ? $o->company->exposure() : null; @endphp
+    @if ($ex && $ex['limit_minor'] !== null)
+        @php $after = $ex['invoices_minor'] + $ex['orders_minor'] + (int) $o->total_minor; @endphp
+        <div class="c {{ $after > $ex['limit_minor'] ? 'warn' : '' }}"><strong>Expunere după această comandă:</strong> {{ $m($after) }} din limita de {{ $m($ex['limit_minor']) }}
+            (facturi neîncasate {{ $m($ex['invoices_minor']) }}, comenzi nefacturate {{ $m($ex['orders_minor']) }}, comanda aceasta {{ $m($o->total_minor) }}).
+            @if ($after > $ex['limit_minor']) Limita ar fi depășită cu {{ $m($after - $ex['limit_minor']) }}. @endif</div>
+    @endif
     @if ($o->approval_status === 'recheck')
         <div class="c warn"><strong>Reverificare:</strong> condițiile comerciale ale firmei s-au schimbat după acceptarea comenzii. Prețurile de mai jos sunt cele acceptate inițial (versiunea {{ $o->terms_version ?? '—' }}).</div>
     @endif

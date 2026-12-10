@@ -58,6 +58,9 @@ class Company extends Model
         $orders = (int) $this->orders()->whereIn('status', ['confirmed', 'processing', 'shipped', 'ready_for_pickup'])
             ->where(fn ($q) => $q->whereNull('accounting_status')->orWhereNotIn('accounting_status', ['invoiced_full']))->sum('total_minor');
 
-        return ['invoices_minor' => $invoices, 'orders_minor' => $orders, 'synced_at' => $this->invoices()->max('synced_at')];
+        $limit = $this->credit_limit_minor === null ? null : (int) $this->credit_limit_minor;
+
+        return ['invoices_minor' => $invoices, 'orders_minor' => $orders, 'synced_at' => $this->invoices()->max('synced_at'),
+            'limit_minor' => $limit, 'over_limit_minor' => $limit === null ? 0 : max(0, $invoices + $orders - $limit)];
     }
 }

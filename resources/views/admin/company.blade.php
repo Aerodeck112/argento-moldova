@@ -11,5 +11,6 @@
         @if ($t)<strong>v{{ $t->version }} · {{ $t->payment_term_days ? $t->payment_term_days.' zile' : 'fără termen' }}</strong>@else<strong>fără condiții aprobate</strong><div style="color:#737373">Firma cumpără la preț de listă, fără plată la termen.</div>@endif</div>
     <div style="border:1px solid rgba(120,120,120,.3);border-radius:10px;padding:14px"><div style="font-size:12px;color:#737373">EXPUNERE</div>
         <strong>{{ $m($ex['invoices_minor'] + $ex['orders_minor']) }}</strong>
+        @if ($ex['limit_minor'] !== null)<div @if ($ex['over_limit_minor'] > 0) style="color:#b91c1c;font-weight:700" @endif>limită {{ $m($ex['limit_minor']) }}@if ($ex['over_limit_minor'] > 0) · depășită cu {{ $m($ex['over_limit_minor']) }}@endif</div>@endif
         <div style="color:#737373">facturi {{ $m($ex['invoices_minor']) }} · comenzi nefacturate {{ $m($ex['orders_minor']) }}<br>{{ $ex['synced_at'] ? 'solduri 1C: '.\Illuminate\Support\Carbon::parse($ex['synced_at'])->timezone('Europe/Chisinau')->format('d.m.Y H:i') : 'soldurile 1C nu sunt încă sincronizate' }}</div></div>
 </div>
