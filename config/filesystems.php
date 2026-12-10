@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // imagini încărcate din panou, servite direct din public/media (fără legătură simbolică, pentru cPanel)
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path('media'),
+            'url' => '/media',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

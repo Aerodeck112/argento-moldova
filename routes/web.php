@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 // --- Magazin public (adresele WooCommerce existente sunt păstrate) ---
 Route::get('/', [CatalogController::class, 'home']);
 Route::get('/magazin', [CatalogController::class, 'shop']);
+Route::get('/configurator/dimensiuni.json', [CatalogController::class, 'sizeFinder'])->middleware('throttle:60,1');
 Route::get('/categorie-produs/{path}', [CatalogController::class, 'category'])->where('path', '[a-z0-9\-/]+');
 Route::get('/brand/{slug}', [CatalogController::class, 'brand']);
 Route::get('/produs/{slug}', [CatalogController::class, 'product']);

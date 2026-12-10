@@ -57,7 +57,8 @@ class DatabaseSeeder extends Seeder
             }
         }
         if (HomeBlock::query()->count() === 0) {
-            foreach ([['hero', 'Feronerie, elemente de fixare și scule pentru profesioniști', ['text' => 'Catalog cu coduri de articol, dimensiuni și prețuri în MDL. Livrare în Chișinău și ridicare din depozit.']],
+            foreach ([['slider', 'Slider prima pagină', ['slides' => HomeBlock::defaultSlides()]],
+                ['configurator', 'Găsește piesa după dimensiune', ['text' => 'Alege tipul, diametrul și lungimea. Desenul se schimbă odată cu dimensiunea, iar dedesubt apar variantele din catalog, cu cod și preț.']],
                 ['categories', 'Categorii', null], ['own_brand', 'Gama proprie', null], ['brands', 'Mărci distribuite', null],
                 ['partner_cta', 'Ai un magazin sau o firmă de construcții?', ['text' => 'Prețuri B2B, standuri de prezentare și reprezentant dedicat.']]] as $i => [$type, $title, $data]) {
                 HomeBlock::query()->create(['type' => $type, 'title' => $title, 'data' => $data, 'position' => $i]);

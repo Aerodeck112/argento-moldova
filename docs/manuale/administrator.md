@@ -25,3 +25,11 @@ Orice modificare de livrare publică o versiune nouă de reguli; comenzile vechi
 **Sistem.** Utilizatori și roluri · *Jurnal de modificări* (cine, ce, valoare veche și nouă) · *E-mailuri trimise* · *Stare, copii și actualizare*.
 
 Ce nu există încă în panou: promoții, traduceri administrabile, Radar, repartizarea agenților.
+
+## Prima pagină: slider și configurator
+
+Conținut → Blocuri homepage.
+
+- **Slider cu imagini**: deschideți blocul și, la fiecare imagine, completați titlul, textul, textul și adresa butonului și eticheta scurtă din bara de jos. Imaginea recomandată are 1920×900 px și sub 400 KB (JPG, PNG sau WebP, maximum 2 MB). „Partea importantă a imaginii” spune ce rămâne vizibil pe telefon. Ordinea se schimbă trăgând de săgețile din stânga. Se acceptă între 1 și 8 imagini.
+- **Configurator de dimensiuni**: se pot schimba titlul și textul. Lista de dimensiuni se construiește singură din variantele active cu preț.
+- Poziția fiecărui bloc pe pagină se stabilește în câmpul „Poziție”; un bloc se ascunde cu „Activ”.

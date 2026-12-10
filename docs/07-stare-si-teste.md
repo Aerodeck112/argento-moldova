@@ -1,4 +1,4 @@
-# Stare reală la versiunea 0.2.0 (10.12.2026)
+# Stare reală la versiunea 0.2.1 (10.12.2026)
 
 ## Unde s-a testat
 
@@ -65,3 +65,20 @@ Asistentul AI · tabloul de bord al directorului · promoții · traduceri admin
 
 `php artisan argento:demo --password=<parolă>` (numai în staging) creează: administrator, contabilă, agent, client retail, două firme fictive cu două puncte fiecare
 (una cu condiții aprobate, una cu cerere în așteptare) și trei comenzi (una nouă, una cu ofertă de transport, una de aprobat). Pentru teren: agentul are mașina `DEMO 001`, trei prospecți (unul alocat), o factură scadentă peste două zile (cu sarcina de apel) și o sarcină de la administrator.
+
+## Prima pagină nouă (0.2.1)
+
+Construit și verificat în browser (calculator 1366 px și telefon 390 px, fără erori JavaScript):
+
+- **Slider** cu patru imagini din biblioteca sitului vechi (`public/media/slider/`): derulare automată cu bară de progres, etichete pe care se poate apăsa, săgeți, glisare cu degetul, săgețile tastaturii, buton de pauză. Se oprește singur când cursorul sau focusul este pe el și când utilizatorul a cerut mișcare redusă în sistem.
+- **Configurator de dimensiuni**: tip, diametru, lungime; desenul piesei se schimbă odată cu valorile, iar dedesubt apar variantele din catalog cu cod, preț de listă și buton de adăugare în coș. Datele vin din `/configurator/dimensiuni.json`.
+- **Categorii cu imagine** și titluri cu fontul Barlow Condensed (găzduit local, licență OFL în `public/fonts/`).
+- Blocurile se editează din panou: Conținut → Blocuri homepage (imagini, texte, butoane, ordine).
+
+Limite reale:
+
+- Configuratorul cuprinde doar variantele la care diametrul și lungimea se pot citi din datele migrate: 660 din 2.011 variante (58 de produse). Restul produselor se găsesc prin căutare și catalog.
+- Desenul este o schiță orientativă (șurub, bolț, burghiu sau bară simplă), aleasă după denumirea produsului; nu este desenul tehnic al producătorului. Grosimea are un minim ca să rămână lizibilă, deci nu este la scară.
+- Configuratorul arată prețul de listă; prețul contractual B2B apare pe pagina produsului și în coș.
+- Indexul se reface la cel mult 10 minute după o schimbare de preț.
+- Nu a fost testat pe un telefon real, doar în emularea browserului.

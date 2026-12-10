@@ -29,6 +29,12 @@ class CatalogController extends Controller
         ]);
     }
 
+    /** Datele configuratorului de dimensiuni (prețuri de listă; prețul contractual se vede pe pagina produsului). */
+    public function sizeFinder(\App\Services\SizeFinder $finder)
+    {
+        return response()->json($finder->index())->header('Cache-Control', 'public, max-age=300');
+    }
+
     public function shop(Request $request)
     {
         return $this->listing($request, Product::query(), [
