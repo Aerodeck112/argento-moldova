@@ -20,6 +20,7 @@ return new class extends Migration
             $t->unsignedInteger('height')->nullable();
             $t->string('sha256', 64)->nullable()->index();
             $t->string('alt', 500)->nullable();
+            $t->json('renditions')->nullable(); // {"600": {"path":..., "source_url":..., "status":...}} dimensiuni generate de WooCommerce, copiate ca atare
             $t->string('status', 16)->default('pending'); // pending|ok|missing|invalid
             $t->string('error', 500)->nullable();
             $t->timestamps();
@@ -77,10 +78,6 @@ return new class extends Migration
             $t->timestamp('wc_modified_at')->nullable();
             $t->timestamps();
         });
-        // FULLTEXT pentru căutare (MySQL/MariaDB)
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
-            Schema::table('products', fn (Blueprint $t) => $t->fullText('search_text'));
-        }
 
         Schema::create('category_product', function (Blueprint $t) {
             $t->foreignId('category_id')->constrained()->cascadeOnDelete();

@@ -10,6 +10,8 @@ class Media extends Model
 
     protected $table = 'media';
 
+    protected $casts = ['renditions' => 'array'];
+
     public function url(): ?string
     {
         return $this->path ? asset('media/'.$this->path) : null;
