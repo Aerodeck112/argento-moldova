@@ -42,6 +42,7 @@ abstract class TestCase extends BaseTestCase
         $u = new User(['name' => 'Utilizator '.$role, 'email' => Str::lower(Str::random(10)).'@example.test', 'password' => 'parola-de-test-123', 'phone' => '+37360000000']);
         $u->role = $role;
         $u->company_id = $company?->id;
+        $u->is_active = true;
         $u->save();
 
         return $u;
