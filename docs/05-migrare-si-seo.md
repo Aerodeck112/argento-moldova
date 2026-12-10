@@ -1,0 +1,55 @@
+# Raport de migrare și SEO
+
+Sursa: instantaneu public al magazinului actual, 10.12.2026 (`database/snapshots/argento-public-2026-12-10`, fără date private).
+Exportul privat (clienți, comenzi) nu a fost primit; când sosește, se păstrează în afara directorului public și a depozitului de cod.
+
+## Rezultatul importului
+
+| | Sursă | Importat |
+|---|---|---|
+| Produse | 533 (252 simple + 281 variabile) | 533 |
+| Variații | 1.759 | 1.759 |
+| Articole vandabile (variante) | 2.011 | 2.011 |
+| Categorii / mărci | 50 / 13 | 50 / 13 |
+| Fișiere media | 719 | 710 copiate și verificate; **9 lipsesc** (404 pe site-ul vechi) |
+| Pagini și articole | 20 + 8 | 16 preluate, din care 4 **nepublicate** (plată și livrare, despre noi, suport clienți, regulament tombolă: conțin reguli comerciale vechi sau trebuie revăzute) |
+| Redirecționări 301 individuale | – | 447 (439 etichete → căutare, 8 articole → `/blog/…`) |
+
+- **Simulare (dry-run):** parcurge tot, scrie raportul, baza rămâne neschimbată (verificat: 0 produse după simulare).
+- **Reluare:** a doua rulare dă „neschimbat” pentru toate elementele; fără dubluri (cheia este identificatorul din WooCommerce).
+- **Preț pe variantă:** fiecare variantă are prețul ei din sursă; intervalul din listare este calculat, nu stocat ca preț. Exemplu: 119MSTDDS125 = 83,50 MDL, 119MSTDDS230 = 272,10 MDL.
+- **Relația părinte–variantă, ordinea galeriei, unitatea, cantitatea minimă și pasul** sunt păstrate.
+- **Integritatea imaginilor:** cod HTTP, lungime, semnătura formatului (AVIF/JPEG/PNG/WebP), dimensiuni citite din fișier, SHA-256 salvat.
+- **Adrese:** `/produs/<slug>/`, `/categorie-produs/<cale>/`, `/brand/<slug>/` sunt identice cu cele vechi (cu bara finală), deci nu au nevoie de redirecționare.
+
+### De rezolvat de beneficiar (din raportul de import)
+
+- 9 articole fără cod: Bandă de semnalizare 75mm 200mt; Suport stâlp cu talpă fixă negru; Suport de stâlp pentru sarcini grele negru; Suport stâlp pt. sarcini ușoare negru; Șurub cu cap șaibă, amprenta T-STAR plus, WIROX; Suport stâlp cu reglare laterală (×2); Suport stâlp cu reglare verticală; Suport stâlp cu reglare laterală și verticală.
+- 3 variații fără preț: 119MSTDSL060, 119MSTLSK2CR, 1811080140050.
+- 93 de variații fără etichetă de dimensiune în tabelul din descriere; 4 produse fără marcă; 2 fără categorie.
+- 9 imagini lipsă pe sursă (toate din `wp-content/uploads/2025/03/`): 21-25-scaled.jpg, 82.png, 33-37-scaled.jpg, 1041403012ZF-scaled.jpg, NUM9463-scaled.jpg, NUM9476-2-scaled.jpg, 78-3.png, 103047000-scaled.jpg, 1-9-scaled.jpg.
+
+Lista completă, pe element: *Sistem → Importuri catalog → Raport CSV*.
+
+## SEO
+
+Măsurat cu Lighthouse 12, mobil, **local** (nu pe găzduirea reală), 10.12.2026:
+
+| Pagină | Performanță | Accesibilitate | Bune practici | SEO |
+|---|---|---|---|---|
+| Acasă | 100 | 100 | 100 | 100 |
+| Categorie (scule și unelte) | 100 | 100 | 100 | 100 |
+| Produs simplu (clește) | 100 | 100 | 100 | 100 |
+| Produs variabil (disc diamantat) | 99 | 100 | 100 | 100 |
+| Contact | 100 | 100 | 100 | 100 |
+
+SEO 100 este obținut cu modul staging oprit. Cu staging pornit scorul este 69, exclusiv din cauza blocării intenționate a indexării.
+Performanța pe găzduirea reală va depinde de server; local nu există latență de rețea.
+
+Implementat: HTML complet de la server (fără JS obligatoriu pentru conținut) · titlu și H1 distincte pe pagină · `canonical` · fir de navigare ·
+date structurate `Product` + `Offer`/`AggregateOffer` (cu prețul real al variantelor), `BreadcrumbList`, `Organization` (numai câmpurile completate) ·
+`sitemap.xml` index cu hărți separate pentru produse, categorii, mărci, pagini · `robots.txt` dinamic · paginile filtrate și sortate au `noindex` și canonical spre categoria curată ·
+căutarea, coșul, contul și portalul sunt `noindex`; portalul cere autentificare · 404 real pentru adrese inexistente.
+
+Neimplementat: `hreflang` (nu există încă pagini traduse publicate în afara formularului de parteneriat RO/RU), `LocalBusiness` complet (lipsesc program și coordonate),
+titluri SEO scrise de mână (acum sunt generate din denumire).
