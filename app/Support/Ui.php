@@ -41,6 +41,22 @@ final class Ui
         return new HtmlString('<img src="'.e($src).'"'.$srcset.' alt="'.e($m->alt ?: $alt).'"'.($w && $h ? ' width="'.$w.'" height="'.$h.'"' : '').($lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"').'>');
     }
 
+    /**
+     * Descrierile migrate trimit către fișiere găzduite pe maistor.ro. Unde există copia locală
+     * (public/media/maistor), legătura este servită de pe acest sit; altfel rămâne neschimbată.
+     */
+    public static function localMedia(?string $html): string
+    {
+        return (string) preg_replace_callback('~https?://(?:www\.)?maistor\.ro/wp-content/uploads/([^\s"\'<>)?]+)~i', function ($m) {
+            $rel = rawurldecode($m[1]);
+            if (str_contains($rel, '..') || ! is_file(public_path('media/maistor/'.$rel))) {
+                return $m[0];
+            }
+
+            return asset('media/maistor/'.implode('/', array_map('rawurlencode', explode('/', $rel))));
+        }, (string) $html);
+    }
+
     public static function jsonLd(array $data): HtmlString
     {
         return new HtmlString('<script type="application/ld+json">'.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG).'</script>');

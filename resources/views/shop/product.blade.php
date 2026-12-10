@@ -74,7 +74,7 @@
   </div>
 
   @if($product->description)
-  <section><h2>Descriere</h2><div class="desc prose">{!! $product->description !!}</div></section>
+  <section><h2>Descriere</h2><div class="desc prose">{!! Ui::localMedia($product->description) !!}</div></section>
   @endif
 
   @foreach(($product->spec_table ?? []) as $table)
