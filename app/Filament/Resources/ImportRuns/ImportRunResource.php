@@ -46,6 +46,19 @@ class ImportRunResource extends Resource
                 TextColumn::make('status')->label('Stare')->badge(),
                 TextColumn::make('summary')->label('Rezumat')->state(fn ($record) => $record->summary)->formatStateUsing(fn ($state) => $state ? \Illuminate\Support\Str::limit(json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 300) : '—')->wrap(),
             ])
+            ->recordActions([\Filament\Actions\Action::make('report')->label('Raport CSV')->icon('heroicon-o-arrow-down-tray')
+                ->action(fn ($record) => response()->streamDownload(function () use ($record) {
+                    $out = fopen('php://output', 'w');
+                    fwrite($out, "\xEF\xBB\xBF");
+                    fputcsv($out, ['entitate', 'id_magazin_vechi', 'cod', 'actiune', 'nivel', 'mesaj', 'diferente'], ';');
+                    \App\Models\ImportItem::query()->where('import_run_id', $record->id)->where(fn ($q) => $q->where('level', '!=', 'info')->orWhere('action', '!=', 'unchanged'))->orderBy('id')
+                        ->chunk(1000, function ($rows) use ($out) {
+                            foreach ($rows as $r) {
+                                fputcsv($out, [$r->entity, $r->external_id, $r->sku, $r->action, $r->level, $r->message, $r->diff ? json_encode($r->diff, JSON_UNESCAPED_UNICODE) : ''], ';');
+                            }
+                        });
+                    fclose($out);
+                }, "import-{$record->id}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']))])
             ->defaultSort('id', 'desc');
     }
 

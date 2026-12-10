@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Produce arhiva instalabilă pentru cPanel: cod + vendor (fără pachete de dezvoltare) + resurse compilate + imaginile locale.
+# Utilizare: scripts/build-release.sh [director-ieșire]     (rulează pe mașina de dezvoltare; serverul nu are nevoie de Composer/Node)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$ROOT/dist}"
+VERSION="$(tr -d ' \n' < "$ROOT/VERSION")"
+WORK="$(mktemp -d)"
+APP="$WORK/argento"
+trap 'rm -rf "$WORK"' EXIT
+
+mkdir -p "$APP" "$OUT"
+tar -C "$ROOT" \
+  --exclude=./.git --exclude=./.github --exclude=./.env --exclude=./dist --exclude=./tests --exclude=./phpunit.xml --exclude=./node_modules \
+  --exclude='./storage/logs/*' --exclude='./storage/framework/cache/data/*' --exclude='./storage/framework/sessions/*' --exclude='./storage/framework/views/*' \
+  --exclude='./storage/app/onec-sim' --exclude='./storage/app/installed.lock' --exclude='./storage/install.secret' --exclude='./storage/app/backups' \
+  --exclude='.git' --exclude='./vendor/*/*/tests' --exclude='./vendor/*/*/docs' \
+  --exclude='./bootstrap/cache/*.php' --exclude=./scripts --exclude=./.claude \
+  -cf - . | tar -C "$APP" -xf -
+
+# pachetele de dezvoltare se elimină local, fără descărcări
+(cd "$APP" && composer install --no-dev --no-scripts --no-interaction --optimize-autoloader --quiet)
+mkdir -p "$APP"/storage/{app,logs,framework/cache/data,framework/sessions,framework/views} "$APP/bootstrap/cache"
+touch "$APP/storage/logs/.gitkeep"
+
+# manifest cu sume de control: folosit la verificarea arhivei și de actualizări
+(cd "$APP" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+
+ZIP="$OUT/argento-$VERSION.zip"
+rm -f "$ZIP"
+(cd "$WORK" && zip -qr "$ZIP" argento)
+sha256sum "$ZIP" | tee "$ZIP.sha256"
+echo "Fișiere: $(wc -l < "$APP/MANIFEST.sha256") · dimensiune: $(du -h "$ZIP" | cut -f1)"

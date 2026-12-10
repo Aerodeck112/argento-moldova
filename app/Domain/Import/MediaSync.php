@@ -20,7 +20,7 @@ final class MediaSync
     public function sync(?int $limit = null, bool $force = false, ?callable $progress = null): array
     {
         $stats = ['ok' => 0, 'missing' => 0, 'invalid' => 0, 'skipped' => 0];
-        $q = Media::query()->orderBy('id');
+        $q = Media::query()->orderByRaw("status = 'ok'")->orderBy('id'); // întâi fișierele încă neverificate
         if ($limit) {
             $q->limit($limit);
         }
