@@ -18,7 +18,7 @@
   </section>
   @elseif($b->type === 'brands')
   <section class="wrap"><h2>{{ $b->title }}</h2>
-    <div class="brands">@foreach($brands->where('products_count', '>', 0) as $br)<a href="{{ u('/brand/'.$br->slug) }}/">{{ $br->name }} <span class="mut">({{ $br->products_count }})</span></a>@endforeach</div>
+    <div class="brands">@foreach($brands->where('products_count', '>', 0) as $br)<a href="{{ u('/brand/'.$br->slug) }}/">@if($br->logo && $br->logo->status === 'ok')<span class="blogo">{{ Ui::img($br->logo, 'Logo '.$br->name, 'full', true, '120px') }}</span>@endif<span>{{ $br->name }} <span class="mut">({{ $br->products_count }})</span></span></a>@endforeach</div>
   </section>
   @elseif($b->type === 'partner_cta')
   <section class="wrap"><div class="band"><div><h2>{{ $b->title }}</h2><p style="margin:0">{{ $b->data['text'] ?? '' }}</p></div><a class="btn btn-y" href="{{ u('/parteneriat/') }}">Solicită parteneriat</a></div></section>

@@ -17,14 +17,14 @@ class WcSnapshot extends Command
         @mkdir($dir, 0775, true);
         $base = rtrim($this->option('url'), '/').'/wp-json/';
         $sets = [
-            'products' => 'wc/store/v1/products', 'variations' => 'wc/store/v1/products?type=variation',
+            'products' => 'wc/store/v1/products', 'variations' => 'wc/store/v1/products',
             'categories' => 'wc/store/v1/products/categories', 'tags' => 'wc/store/v1/products/tags',
             'brands' => 'wc/store/v1/products/brands', 'pages' => 'wp/v2/pages', 'posts' => 'wp/v2/posts',
         ];
         foreach ($sets as $name => $path) {
             $all = [];
             for ($page = 1; ; $page++) {
-                $resp = Http::retry(3, 1500)->timeout(90)->withUserAgent('argento-migration')->get($base.$path, ['per_page' => 100, 'page' => $page]);
+                $resp = Http::retry(3, 1500)->timeout(90)->withUserAgent('argento-migration')->get($base.$path, ['per_page' => 100, 'page' => $page] + ($name === 'variations' ? ['type' => 'variation'] : []));
                 if (! $resp->successful()) {
                     $this->error("{$name}: HTTP {$resp->status()}");
 

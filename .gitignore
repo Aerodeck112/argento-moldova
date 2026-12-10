@@ -23,6 +23,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# copii locale ale imaginilor din magazinul vechi: se refac cu `php artisan argento:media-sync` și intră în arhiva de instalare, nu în git
-/public/media/wc/
+# imaginile catalogului sunt versionate (copia sitului vechi)
 /dist/

@@ -40,8 +40,8 @@ final class CatalogImporter
 
         DB::beginTransaction();
         try {
-            $brandMap = $this->importBrands($snap->load('brands'));
-            $catMap = $this->importCategories($snap->load('categories'));
+            $brandMap = $this->importBrands($this->withEmptyTerms($snap->load('brands'), $snap->load('wp-product_brand')));
+            $catMap = $this->importCategories($this->withEmptyTerms($snap->load('categories'), $snap->load('wp-product_cat')));
             $this->importProducts($snap->load('products'), $snap->load('variations'), $brandMap, $catMap, $preserveEditorial);
             $this->importTagsRedirects($snap->load('tags'));
             $this->importPages($snap->load('pages'), $snap->load('posts'));
@@ -122,12 +122,32 @@ final class CatalogImporter
         return is_string($v) && mb_strlen($v) > 160 ? mb_substr($v, 0, 160).'… ['.mb_strlen($v).' car.]' : $v;
     }
 
+    /** Store API ascunde mărcile și categoriile fără produse; lista WordPress le conține și pe acestea. */
+    private function withEmptyTerms(array $terms, array $wpTerms): array
+    {
+        $known = array_column($terms, 'id');
+        foreach ($wpTerms as $t) {
+            if (! in_array($t['id'], $known, true)) {
+                $terms[] = ['id' => $t['id'], 'name' => $t['name'], 'slug' => $t['slug'], 'parent' => $t['parent'] ?? 0, 'description' => $t['description'] ?? '', 'image' => null];
+            }
+        }
+
+        return $terms;
+    }
+
     private function importBrands(array $brands): array
     {
         $map = [];
         foreach ($brands as $b) {
             $m = Brand::query()->firstOrNew(['wc_id' => $b['id']]);
-            $this->upsert($m, ['name' => html_entity_decode($b['name']), 'slug' => $b['slug']], 'brand', $b['id']);
+            $data = ['name' => html_entity_decode($b['name']), 'slug' => $b['slug']];
+            if (! empty($b['image']['src'])) {
+                $data['logo_media_id'] = $this->media($b['image'])?->id;
+            }
+            if (trim(strip_tags((string) ($b['description'] ?? ''))) !== '' && ! $m->description) {
+                $data['description'] = $b['description'];
+            }
+            $this->upsert($m, $data, 'brand', $b['id']);
             $map[$b['id']] = $m->id;
         }
 

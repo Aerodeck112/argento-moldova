@@ -24,7 +24,7 @@ class CatalogController extends Controller
             'blocks' => HomeBlock::query()->where('is_active', true)->orderBy('position')->get(),
             'categories' => Category::query()->whereNull('parent_id')->where('is_active', true)->with(['children', 'image'])->orderBy('position')->orderBy('name')->get(),
             'ownBrands' => Brand::query()->where('is_own_range', true)->with('logo')->get(),
-            'brands' => Brand::query()->withCount(['products' => fn ($q) => $q->published()])->orderBy('name')->get(),
+            'brands' => Brand::query()->with('logo')->withCount(['products' => fn ($q) => $q->published()])->orderBy('name')->get(),
             'ownProducts' => Product::query()->published()->whereHas('brand', fn ($q) => $q->where('is_own_range', true))->with(['media', 'brand', 'variants'])->latest('id')->limit(8)->get(),
         ]);
     }
