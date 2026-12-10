@@ -36,7 +36,7 @@ Verificările cerute: **119MSTCLD160** = „Clește cu tăiere laterală”, 160
 
 | Am nevoie de | De la cine | Ce blochează | Ce am făcut până atunci |
 |---|---|---|---|
-| Export autorizat WooCommerce (produse, clienți, comenzi) sau acces de citire la baza de date și la `wp-content/uploads` | Victor / administratorul site-ului | Migrarea clienților și a istoricului; confirmarea că nu există produse nepublicate | Catalogul public este migrat integral; importatorul e reluabil, deci exportul complet se aplică peste, fără dubluri |
+| ~~Export autorizat WooCommerce (produse, clienți, comenzi)~~ | Victor | **Închis la 10.12.2026:** beneficiarul a decis că lista de clienți și comenzile vechi nu sunt necesare și nu se păstrează o copie WordPress | Catalogul public este copiat integral. Rămâne neverificat doar dacă existau produse nepublicate (ciorne) pe situl vechi: acestea nu sunt vizibile din exterior |
 | Date bancare validate (beneficiar, IDNO, bancă, IBAN) | Contabilitate | Plata prin transfer bancar | Metoda există și este **blocată** până la completare și confirmare |
 | Lista localităților din „zona adiacentă” (250 MDL) și validarea listei municipiului | Victor | Tariful de 250 MDL nu se aplică nicăieri încă | Zona există cu tariful ei, fără localități; cele 19 localități ale municipiului sunt o propunere; restul primesc ofertă de transport |
 | Procentele pragurilor angro 20.000 / 50.000 / 100.000 MDL | Victor | Discountul de prag | Motorul este implementat și testat; pragurile sunt **inactive** și nu pot fi activate cu procente goale |
