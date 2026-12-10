@@ -3,7 +3,7 @@
 <div class="wrap">
   <h1>{{ $h1 }}</h1>
   @if(!empty($intro) && $products->currentPage() === 1)<div class="prose mut">{!! $intro !!}</div>@endif
-  @if(!empty($children) && $children->isNotEmpty())<div class="subcats">@foreach($children as $c)<a href="{{ $c->url() }}">{{ $c->name }}</a>@endforeach</div>@endif
+  @if(!empty($children) && $children->isNotEmpty())<div class="subtiles">@foreach($children as $c)<a href="{{ $c->url() }}"><span class="mi">{{ \App\Support\Ui::img($c->image, '', 'thumb') }}</span><span>{{ $c->name }}</span></a>@endforeach</div>@endif
   <div class="listing">
     <aside class="filters" aria-label="Filtre">
       @if($filterBrands->count() > 1 || $filterAttrs->isNotEmpty())
@@ -42,6 +42,13 @@
           <noscript><button class="btn btn-s">OK</button></noscript>
         </form>
       </div>
+      @if($active['brand'] || $active['attr'])
+      <p class="fchips"><span class="sr">Filtre active:</span>
+        @foreach($active['brand'] as $slug)<span>{{ $filterBrands->firstWhere('slug', $slug)->name ?? $slug }}</span>@endforeach
+        @foreach($active['attr'] as $name => $vals)@foreach($vals as $val)<span>{{ $name }}: {{ $filterAttrs[$name]->firstWhere('value_key', $val)->value ?? $val }}</span>@endforeach @endforeach
+        <a href="{{ $baseUrl }}{{ isset($search) ? '?q='.urlencode($search) : '' }}">Șterge filtrele</a>
+      </p>
+      @endif
       @if($products->isEmpty())
         <p class="note">Nu am găsit produse{{ isset($search) && $search !== '' ? ' pentru „'.$search.'”' : '' }}. Încercați codul articolului, o denumire mai scurtă sau o dimensiune (ex. 40x40).</p>
       @else

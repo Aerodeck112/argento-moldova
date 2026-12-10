@@ -1,4 +1,4 @@
-# Stare reală la versiunea 0.2.1 (10.12.2026)
+# Stare reală la versiunea 0.3.0 (10.12.2026)
 
 ## Unde s-a testat
 
@@ -82,3 +82,22 @@ Limite reale:
 - Configuratorul arată prețul de listă; prețul contractual B2B apare pe pagina produsului și în coș.
 - Indexul se reface la cel mult 10 minute după o schimbare de preț.
 - Nu a fost testat pe un telefon real, doar în emularea browserului.
+
+## Direcția „magazin mare de bricolaj” (0.3.0)
+
+Structura magazinului a fost dusă spre modelul marilor magazine de bricolaj, păstrând identitatea Argento (negru, galben, logo, fotografii proprii). Nu s-a copiat nimic din aspectul, textele sau imaginile altui magazin.
+
+Construit și verificat în browser (1366 px și 390 px, fără erori JavaScript):
+
+- **Antet nou**: buton „Toate produsele” cu meniu complet (categorii principale în stânga, subcategorii cu imagine în dreapta; pe telefon, ecran întreg cu pas înapoi), căutare lată cu **sugestii pe măsură ce scrii** (categorii, produse cu imagine și preț de listă, număr total de rezultate), cont și coș cu pictograme.
+- **Prima pagină**: slider, bandă de servicii (tarifele vin din regulile de livrare, nu sunt scrise de mână), categorii cu imagine, șir „Produse noi în catalog” cu săgeți, configurator, mărci.
+- **Carduri de produs**: preț mare, buton „Adaugă în coș” direct din listă la produsele cu o singură variantă (adaugă cantitatea minimă), „Alege varianta” la celelalte.
+- **Pagina de categorie**: subcategorii ca plăci cu imagine, filtrele active afișate deasupra listei.
+
+Limite reale:
+
+- Sugestiile arată prețul de listă, nu prețul contractual B2B.
+- Nu se afișează „în stoc”: stocul vine din 1C, iar legătura reală cu 1C nu este făcută.
+- „Produse noi” înseamnă ultimele produse adăugate în baza de date, nu o selecție comercială.
+- Pagina de produs, coșul și finalizarea comenzii au primit doar fontul nou de titlu; nu au fost reproiectate.
+- Unele filtre din categorii au denumiri ciudate (de exemplu „3,5×25”), pentru că așa sunt atributele în datele migrate.

@@ -12,7 +12,7 @@ class HomeBlock extends Model
 
     public const TYPES = [
         'slider' => 'Slider cu imagini', 'configurator' => 'Configurator de dimensiuni', 'hero' => 'Titlu simplu (fără imagini)',
-        'categories' => 'Categorii', 'own_brand' => 'Gama proprie', 'brands' => 'Mărci distribuite',
+        'categories' => 'Categorii', 'own_brand' => 'Gama proprie', 'new_products' => 'Produse noi', 'brands' => 'Mărci distribuite',
         'partner_cta' => 'Îndemn parteneriat B2B', 'text' => 'Text liber (HTML)',
     ];
 

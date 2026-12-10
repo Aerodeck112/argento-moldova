@@ -63,4 +63,28 @@ class HomeSliderTest extends TestCase
         $this->assertSame([$ok->id, 6, 80, 250, 10], [$row[0], $row[2], $row[3], $row[5], $row[7]]);
         $this->assertSame('/produs/surub-de-proba/', $j['products'][$row[1]][1]);
     }
+
+    public function test_search_suggestions_and_quick_add_from_card(): void
+    {
+        $p = Product::query()->create(['name' => 'Balama de probă zincată', 'slug' => 'balama-de-proba', 'status' => 'published', 'min_price_minor' => 1500, 'max_price_minor' => 1500]);
+        $v = Variant::query()->create(['product_id' => $p->id, 'sku' => 'T-BAL-1', 'price_minor' => 1500, 'min_qty' => 4]);
+        $p->rebuildSearchText();
+        Product::query()->create(['name' => 'Balama ascunsă', 'slug' => 'balama-ascunsa', 'status' => 'draft'])->rebuildSearchText();
+
+        $j = $this->getJson('/cautare/sugestii.json?q=balama+proba')->assertOk()->json();
+        $this->assertSame(['Balama de probă zincată'], array_column($j['products'], 'name'));
+        $this->assertSame('/produs/balama-de-proba/', $j['products'][0]['url']);
+        $this->assertSame(1500, $j['products'][0]['price']);
+        $this->assertSame(0, $this->getJson('/cautare/sugestii.json?q=a')->json('total'));
+
+        // cardul unui produs cu o singură variantă adaugă direct cantitatea minimă
+        $this->get('/cautare/?q=balama+proba+zincata&page=1')->assertOk()->assertSee('name="items['.$v->id.']" value="4"', false);
+        $this->post('/cos/adauga', ['items' => [$v->id => 4]])->assertRedirect();
+        $this->get('/cos/')->assertOk()->assertSee('T-BAL-1');
+    }
+
+    public function test_header_has_full_category_menu(): void
+    {
+        $this->get('/')->assertOk()->assertSee('id="mega"', false)->assertSee('data-mega-open', false)->assertSee('data-suggest', false);
+    }
 }

@@ -37,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $shared = null;
         View::composer(['layouts.shop', 'shop.*', 'errors.*'], function ($view) use (&$shared) {
             $shared ??= [
-                'navCategories' => Category::query()->whereNull('parent_id')->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
+                'navCategories' => Category::query()->whereNull('parent_id')->where('is_active', true)->with(['image', 'children' => fn ($q) => $q->where('is_active', true)->orderBy('position')->orderBy('name'), 'children.image'])->orderBy('position')->orderBy('name')->get(),
                 'menu' => MenuItem::query()->orderBy('position')->get()->groupBy('menu'),
                 'cartCount' => app(CartService::class)->count(),
                 'co' => Setting::get('company', []),

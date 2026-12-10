@@ -33,6 +33,13 @@
     </div></div>
     @endif
   </section>
+  <section class="svc" aria-label="Livrare și servicii"><div class="wrap">
+    @php $cheap = collect($ship->zones)->sortBy('fee_minor')->first(); @endphp
+    @if($cheap)<a href="{{ u('/plata-si-livrare/') }}"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M2 8h17v14H2zM19 13h6l5 5v4H19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="23.5" r="2.6" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="23.5" r="2.6" fill="#fff" stroke="currentColor" stroke-width="2"/></svg><span><b>Livrare {{ $cheap['name'] }}</b>{{ \App\Domain\Support\Money::format($cheap['fee_minor']) }}</span></a>@endif
+    <a href="{{ u('/plata-si-livrare/') }}"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M4 10l12-6 12 6v12l-12 6-12-6zM4 10l12 6 12-6M16 16v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Transport gratuit</b>la comenzi peste {{ \App\Domain\Support\Money::format($ship->freeThresholdMinor) }}, în zonele deservite</span></a>
+    <a href="{{ u('/plata-si-livrare/') }}"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M4 13l3-8h18l3 8M5 13v14h22V13M13 27v-8h6v8M4 13h24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Ridicare din depozit</b>{{ $co['address'] ?? 'Chișinău' }}</span></a>
+    <a href="{{ u('/parteneriat/') }}"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M3 9h26v16H3zM3 14h26M8 20h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Prețuri pentru firme</b>cont B2B cu plată la termen, după aprobare</span></a>
+  </div></section>
   @elseif($b->type === 'configurator')
   <section class="cf" id="configurator" data-finder data-src="{{ url('/configurator/dimensiuni.json') }}" data-cart="{{ u('/cos/adauga') }}" data-csrf="{{ csrf_token() }}">
     <div class="wrap">
@@ -67,9 +74,9 @@
     <div class="tiles">@foreach($categories as $c)<a class="tile tile-img" href="{{ $c->url() }}"><span class="tile-ph">{{ Ui::img($c->image, '', 'thumb') }}</span><b>{{ $c->name }}</b><small>{{ $c->children->pluck('name')->take(4)->join(' · ') }}</small></a>@endforeach</div>
   </section>
   @elseif($b->type === 'own_brand' && $ownProducts->isNotEmpty())
-  <section class="wrap"><h2>{{ $b->title }}: {{ $ownBrands->pluck('name')->join(', ') }}</h2>
-    <div class="grid">@foreach($ownProducts as $p)@include('shop.partials.card', ['p' => $p])@endforeach</div>
-  </section>
+  @include('shop.partials.rail', ['title' => $b->title.': '.$ownBrands->pluck('name')->join(', '), 'items' => $ownProducts, 'more' => $ownBrands->count() === 1 ? u('/brand/'.$ownBrands->first()->slug).'/' : null])
+  @elseif($b->type === 'new_products' && $newProducts->isNotEmpty())
+  @include('shop.partials.rail', ['title' => $b->title, 'items' => $newProducts, 'more' => u('/magazin/').'?ordonare=noi'])
   @elseif($b->type === 'brands')
   <section class="wrap"><h2>{{ $b->title }}</h2>
     <div class="brands">@foreach($brands->where('products_count', '>', 0) as $br)<a href="{{ u('/brand/'.$br->slug) }}/">@if($br->logo && $br->logo->status === 'ok')<span class="blogo">{{ Ui::img($br->logo, 'Logo '.$br->name, 'full', true, '120px') }}</span>@endif<span>{{ $br->name }} <span class="mut">({{ $br->products_count }})</span></span></a>@endforeach</div>

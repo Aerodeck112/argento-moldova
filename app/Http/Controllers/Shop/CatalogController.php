@@ -25,7 +25,8 @@ class CatalogController extends Controller
             'categories' => Category::query()->whereNull('parent_id')->where('is_active', true)->with(['children', 'image'])->orderBy('position')->orderBy('name')->get(),
             'ownBrands' => Brand::query()->where('is_own_range', true)->with('logo')->get(),
             'brands' => Brand::query()->with('logo')->withCount(['products' => fn ($q) => $q->published()])->orderBy('name')->get(),
-            'ownProducts' => Product::query()->published()->whereHas('brand', fn ($q) => $q->where('is_own_range', true))->with(['media', 'brand', 'variants'])->latest('id')->limit(8)->get(),
+            'ownProducts' => Product::query()->published()->whereHas('brand', fn ($q) => $q->where('is_own_range', true))->with(['media', 'brand', 'variants'])->latest('id')->limit(12)->get(),
+            'newProducts' => Product::query()->published()->with(['media', 'brand', 'variants'])->latest('id')->limit(12)->get(),
         ]);
     }
 
@@ -100,12 +101,7 @@ class CatalogController extends Controller
             if ($exact && $exact->product?->status === 'published' && ! $request->has('page')) {
                 return redirect($exact->product->url().'#sku-'.rawurlencode((string) $exact->sku));
             }
-            foreach ($tokens as $t) {
-                // numerele simple se potrivesc ca termen întreg („40” nu găsește „140” sau „400”)
-                preg_match('/^\d+(\.\d+)?$/', $t)
-                    ? $query->whereRaw("CONCAT(' ', search_text, ' ') LIKE ?", ['% '.$t.' %'])
-                    : $query->where('search_text', 'like', '%'.addcslashes($t, '%_\\').'%');
-            }
+            $this->applyTokens($query, $tokens);
         }
 
         return $this->listing($request, $query, [
@@ -114,6 +110,43 @@ class CatalogController extends Controller
             'canonical' => u('/cautare/'), 'noindex' => true, 'search' => $q,
             'breadcrumbs' => [['Căutare', u('/cautare/')]],
         ]);
+    }
+
+    private function applyTokens(Builder $query, array $tokens): void
+    {
+        foreach ($tokens as $t) {
+            // numerele simple se potrivesc ca termen întreg („40” nu găsește „140” sau „400”)
+            preg_match('/^\d+(\.\d+)?$/', $t)
+                ? $query->whereRaw("CONCAT(' ', search_text, ' ') LIKE ?", ['% '.$t.' %'])
+                : $query->where('search_text', 'like', '%'.addcslashes($t, '%_\\').'%');
+        }
+    }
+
+    /** Sugestii pentru caseta de căutare: categorii și produse, cu preț de listă. */
+    public function suggest(Request $request)
+    {
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $tokens = SearchNormalizer::tokens($q);
+        if (mb_strlen($q) < 2 || $tokens === []) {
+            return response()->json(['categories' => [], 'products' => [], 'total' => 0]);
+        }
+        $query = Product::query()->published();
+        $this->applyTokens($query, $tokens);
+        $total = (clone $query)->count();
+        $products = $query->with('media')->orderByRaw('name LIKE ? DESC', ['%'.addcslashes($q, '%_\\').'%'])->orderBy('name')->limit(6)->get()->map(function (Product $p) {
+            $m = $p->media->first();
+            $r = $m?->renditions['thumb'] ?? null;
+
+            return [
+                'name' => $p->name, 'url' => parse_url($p->url(), PHP_URL_PATH),
+                'img' => $m && $m->status === 'ok' ? '/media/'.(($r['status'] ?? '') === 'ok' ? $r['path'] : $m->path) : null,
+                'price' => $p->min_price_minor, 'from' => $p->min_price_minor !== $p->max_price_minor,
+            ];
+        });
+        $cats = Category::query()->where('is_active', true)->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')->orderBy('name')->limit(4)->get()
+            ->map(fn (Category $c) => ['name' => $c->name, 'url' => parse_url($c->url(), PHP_URL_PATH)]);
+
+        return response()->json(['categories' => $cats, 'products' => $products, 'total' => $total]);
     }
 
     private function listing(Request $request, Builder $query, array $meta)

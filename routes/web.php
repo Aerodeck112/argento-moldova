@@ -15,6 +15,7 @@ Route::get('/configurator/dimensiuni.json', [CatalogController::class, 'sizeFind
 Route::get('/categorie-produs/{path}', [CatalogController::class, 'category'])->where('path', '[a-z0-9\-/]+');
 Route::get('/brand/{slug}', [CatalogController::class, 'brand']);
 Route::get('/produs/{slug}', [CatalogController::class, 'product']);
+Route::get('/cautare/sugestii.json', [CatalogController::class, 'suggest'])->middleware('throttle:120,1');
 Route::get('/cautare', [CatalogController::class, 'search']);
 
 Route::get('/cos', [CartController::class, 'show']);

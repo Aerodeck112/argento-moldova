@@ -58,8 +58,8 @@ class DatabaseSeeder extends Seeder
         }
         if (HomeBlock::query()->count() === 0) {
             foreach ([['slider', 'Slider prima pagină', ['slides' => HomeBlock::defaultSlides()]],
-                ['configurator', 'Găsește piesa după dimensiune', ['text' => 'Alege tipul, diametrul și lungimea. Desenul se schimbă odată cu dimensiunea, iar dedesubt apar variantele din catalog, cu cod și preț.']],
-                ['categories', 'Categorii', null], ['own_brand', 'Gama proprie', null], ['brands', 'Mărci distribuite', null],
+                ['categories', 'Categorii', null], ['new_products', 'Produse noi în catalog', null],
+                ['configurator', 'Găsește piesa după dimensiune', ['text' => 'Alege tipul, diametrul și lungimea. Desenul se schimbă odată cu dimensiunea, iar dedesubt apar variantele din catalog, cu cod și preț.']], ['own_brand', 'Gama proprie', null], ['brands', 'Mărci distribuite', null],
                 ['partner_cta', 'Ai un magazin sau o firmă de construcții?', ['text' => 'Prețuri B2B, standuri de prezentare și reprezentant dedicat.']]] as $i => [$type, $title, $data]) {
                 HomeBlock::query()->create(['type' => $type, 'title' => $title, 'data' => $data, 'position' => $i]);
             }
