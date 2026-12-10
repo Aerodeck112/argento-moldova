@@ -37,7 +37,7 @@ class PricingEngineTest extends TestCase
         $this->assertNull($r->thresholdTier);
     }
 
-    /** @dataProvider thresholds */
+    #[\PHPUnit\Framework\Attributes\DataProvider('thresholds')]
     public function test_pragurile_la_limita_si_cu_un_ban_sub(int $base, ?int $expectedBp): void
     {
         $r = (new PricingEngine)->price([$this->line($base)], $this->ctx());

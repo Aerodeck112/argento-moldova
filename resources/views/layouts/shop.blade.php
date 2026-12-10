@@ -22,7 +22,8 @@
 <a class="skip" href="#continut">Sari la conținut</a>
 @if(config('argento.staging'))<div class="staging">Mediu de probă (staging): neindexat, emailurile nu sunt expediate.</div>@endif
 <div class="top"><div class="wrap">
-  <span>Livrare în {{ collect($ship->zones)->pluck('name')->first() ?? 'Chișinău' }} · gratuit la comenzi peste {{ Money::format($ship->freeThresholdMinor) }} în zonele deservite</span>
+  @php $cheap = collect($ship->zones)->sortBy('fee_minor')->first(); @endphp
+  <span>@if($cheap)Livrare {{ $cheap['name'] }}: {{ Money::format($cheap['fee_minor']) }} · @endif<span class="hide-m">gratuit la comenzi peste {{ Money::format($ship->freeThresholdMinor) }} în zonele deservite · </span>ridicare din depozit</span>
   @if(!empty($co['phone']))<a href="tel:{{ preg_replace('/[^+0-9]/', '', $co['phone']) }}">{{ $co['phone'] }}</a>@endif
 </div></div>
 <header class="head"><div class="wrap">

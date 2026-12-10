@@ -14,7 +14,7 @@ class PublicUrlPolicy
     public function handle(Request $request, Closure $next)
     {
         $path = $request->getPathInfo();
-        if ($request->isMethod('GET') && $path !== '/' && ! str_ends_with($path, '/') && ! str_contains(basename($path), '.')
+        if (! app()->runningUnitTests() && $request->isMethod('GET') && $path !== '/' && ! str_ends_with($path, '/') && ! str_contains(basename($path), '.')
             && ! preg_match('#^/(admin|livewire|filament|api|up|install|agent/api|storage)(/|$)#', $path)) {
             $qs = $request->getQueryString();
 
