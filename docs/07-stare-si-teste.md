@@ -57,7 +57,9 @@ Verificat în browser pe ecran de telefon, cu contul demonstrativ de agent: toat
 
 ## Neînceput
 
-Asistentul AI · tabloul de bord al directorului · promoții · traduceri administrabile · adaptorul 1C real · migrarea clienților și a comenzilor vechi · copii de siguranță programate.
+Asistentul AI · tabloul de bord al directorului · promoții · traduceri administrabile · adaptorul 1C real · copii de siguranță programate.
+
+**Scos din proiect prin decizia beneficiarului (10.12.2026):** migrarea clienților și a comenzilor de pe situl vechi.
 
 ## Date de probă
 

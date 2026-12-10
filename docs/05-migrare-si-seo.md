@@ -51,10 +51,10 @@ Ce **nu** s-a putut copia din exterior:
 
 - **9 imagini de produs** răspund 404 pe situl vechi (lipsesc și acolo).
 - **Fișierele găzduite pe maistor.ro și folosite de produse** (132 PDF, 2 Word, 528 imagini din descrieri; 662 în total, 308 MB) au fost copiate integral în `public/media/maistor/` (în git). Paginile de produs le servesc din copia locală; în descrieri nu a rămas nicio legătură către maistor.ro.
-- **Clienți, comenzi, conturi, meniuri, setări WooCommerce, cupoane**: nu sunt publice. Se pot prelua numai dintr-un export autorizat sau din copia bazei de date WordPress.
+- **Clienți, comenzi, conturi, meniuri, setări WooCommerce, cupoane**: nu sunt publice și **nu se migrează**. Decizia beneficiarului (10.12.2026): lista de clienți și comenzile de pe situl vechi nu sunt necesare și nu se păstrează o copie WordPress.
 - **Atribute pe variații**: situl vechi nu le are completate (un singur produs are un tabel de atribute, cu „Greutate: nu se aplică”).
 
-**Înainte de oprirea sitului vechi, beneficiarul trebuie să păstreze o copie completă WordPress (fișiere + baza de date)** din cPanel. Este singura sursă pentru clienți și comenzi.
+Urmări ale acestei decizii: clienții existenți își fac cont nou pe situl nou; istoricul comenzilor vechi nu va fi disponibil nici în contul clientului, nici în panou; după oprirea sitului vechi, aceste date nu mai pot fi recuperate. Catalogul (produse, prețuri, categorii, branduri, imagini, documente) nu este afectat: este copiat integral.
 
 ## SEO
 
