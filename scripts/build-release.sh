@@ -17,7 +17,7 @@ if [ "${NO_MEDIA:-0}" = "1" ]; then MEDIA_EXCLUDE=(--exclude='./public/media/wc/
 tar -C "$ROOT" \
   --exclude=./.git --exclude=./.github --exclude=./.env --exclude=./dist --exclude=./tests --exclude=./phpunit.xml --exclude=./node_modules \
   --exclude='./storage/logs/*' --exclude='./storage/framework/cache/data/*' --exclude='./storage/framework/sessions/*' --exclude='./storage/framework/views/*' \
-  --exclude='./storage/app/onec-sim' --exclude='./storage/app/installed.lock' --exclude='./storage/install.secret' --exclude='./storage/app/backups' \
+  --exclude='./storage/app/onec-sim' --exclude='./storage/app/installed.lock' --exclude='./storage/install.secret' --exclude='./storage/app/backups' --exclude='./storage/app/wp-archive' --exclude='./storage/app/private/*' \
   "${MEDIA_EXCLUDE[@]}" --exclude='.git' --exclude='./.phpunit.result.cache' --exclude='./vendor/*/*/tests' --exclude='./vendor/*/*/docs' \
   --exclude='./bootstrap/cache/*.php' --exclude=./scripts --exclude=./.claude \
   -cf - . | tar -C "$APP" -xf -
