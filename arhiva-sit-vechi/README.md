@@ -4,6 +4,6 @@ Copie de siguranță a fișierelor care nu intră în aplicație, făcută la 10
 Nu se instalează pe server: arhiva de instalare o exclude.
 
 - `documente/` — PDF-urile și documentele Word din biblioteca media a sitului vechi, cu structura originală de directoare (`an/lună/fișier`).
-- `maistor/` — fișierele folosite de produsele Argento, dar găzduite pe maistor.ro: documente de produs și imaginile din descrieri.
+Fișierele folosite de produse, dar găzduite pe maistor.ro (documente și imaginile din descrieri), sunt în `public/media/maistor/` și se servesc de pe noul sit.
 
 Imaginile brute ale bibliotecii media (circa 1 GB) nu sunt aici; cele folosite de catalog sunt în `public/media/wc/`.

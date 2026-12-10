@@ -44,12 +44,13 @@ Făcută înainte de oprirea sitului vechi, din sursele publice (WooCommerce Sto
 | Etichete | 522 în WordPress, 439 folosite | instantaneu |
 | Imagini de produs | 723 fișiere valide + miniaturi (2.152 fișiere, 109 MB) | `public/media/wc/` (în git) |
 | Biblioteca media completă | 3.799 intrări în listă; **3.349 fișiere descărcate (1,3 GB)**; 443 răspund 404 și 5 sunt goale chiar pe situl vechi | lista: `wp-media.json.gz` (în git); fișierele: `storage/app/wp-archive/uploads/` cu `SHA256SUMS`, **numai în mediul de lucru, nu în git** |
-| Documente atașate produselor (fișe tehnice, DoP, cataloage) | 134 fișiere la 153 de produse | numai lista: `product-documents.json.gz` |
+| Documente atașate produselor (fișe tehnice, DoP, cataloage) | 134 fișiere la 153 de produse | `public/media/maistor/` (în git); lista: `product-documents.json.gz` |
+| Documente din biblioteca media a sitului vechi | 209 PDF + 2 Word, 300 MB | `arhiva-sit-vechi/documente/` (în git) |
 
 Ce **nu** s-a putut copia din exterior:
 
 - **9 imagini de produs** răspund 404 pe situl vechi (lipsesc și acolo).
-- **Documentele PDF ale produselor (134) și 660 de imagini din descrieri** sunt găzduite pe `maistor.ro`, nu pe argento.md. Acel domeniu nu este accesibil din mediul de lucru. Fișierele nu dispar la oprirea argento.md, dar noul sit va depinde de maistor.ro până când sunt copiate.
+- **Fișierele găzduite pe maistor.ro și folosite de produse** (132 PDF, 2 Word, 528 imagini din descrieri; 662 în total, 308 MB) au fost copiate integral în `public/media/maistor/` (în git). Paginile de produs le servesc din copia locală; în descrieri nu a rămas nicio legătură către maistor.ro.
 - **Clienți, comenzi, conturi, meniuri, setări WooCommerce, cupoane**: nu sunt publice. Se pot prelua numai dintr-un export autorizat sau din copia bazei de date WordPress.
 - **Atribute pe variații**: situl vechi nu le are completate (un singur produs are un tabel de atribute, cu „Greutate: nu se aplică”).
 

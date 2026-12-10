@@ -13,7 +13,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 mkdir -p "$APP" "$OUT"
 MEDIA_EXCLUDE=(); SUFFIX=""
-if [ "${NO_MEDIA:-0}" = "1" ]; then MEDIA_EXCLUDE=(--exclude='./public/media/wc/*'); SUFFIX="-fara-imagini"; fi
+if [ "${NO_MEDIA:-0}" = "1" ]; then MEDIA_EXCLUDE=(--exclude='./public/media/wc/*' --exclude='./public/media/maistor/*'); SUFFIX="-fara-imagini"; fi
 tar -C "$ROOT" \
   --exclude=./.git --exclude=./.github --exclude=./.env --exclude=./dist --exclude=./tests --exclude=./phpunit.xml --exclude=./node_modules \
   --exclude='./storage/logs/*' --exclude='./storage/framework/cache/data/*' --exclude='./storage/framework/sessions/*' --exclude='./storage/framework/views/*' \
