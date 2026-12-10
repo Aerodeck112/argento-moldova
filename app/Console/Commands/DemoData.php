@@ -91,6 +91,23 @@ class DemoData extends Command
                 'customer_name' => $owner->name.' (demo)', 'customer_phone' => '+373 60 000 002', 'customer_email' => $owner->email,
                 'district' => $o1->district, 'locality_name' => $o1->locality_name, 'street' => $o1->street, 'items' => [$v1->id => $v1->min_qty * 4]], $owner, $c);
         }
+        // --- teren: mașină, prospecți, factură scadentă peste două zile (ca regula de apel să aibă ce găsi), model de stand
+        $agent->forceFill(['car_plate' => 'DEMO 001'])->save();
+        [$c0] = $firms[0];
+        $c0->update(['contact_phone' => $c0->contact_phone ?: '+373 22 000 000']);
+        \App\Models\Invoice::query()->firstOrCreate(['onec_ref' => 'DEMO-INV-1'], ['number' => 'DEMO-0001', 'company_id' => $c0->id, 'issued_on' => now()->subDays(28)->toDateString(),
+            'due_on' => now('Europe/Chisinau')->addDays(2)->toDateString(), 'total_minor' => 1250000, 'paid_minor' => 250000, 'balance_minor' => 1000000, 'status' => 'partial', 'synced_at' => now()]);
+        \App\Models\StandModel::query()->firstOrCreate(['name' => 'Stand demonstrativ (de înlocuit)'], ['dimensions' => null, 'capacity' => null, 'description' => 'Exemplu: modelele reale se completează când beneficiarul furnizează materialele.']);
+        $radar = app(\App\Services\RadarService::class);
+        foreach ([['Magazin demonstrativ Orhei', 'magazin_materiale', 'Orhei', 'Orhei', 'str. Exemplu 1'], ['Feronerie demonstrativă Bălți', 'feronerie', 'Bălți', 'Bălți', 'str. Exemplu 2'], ['Atelier demonstrativ Cahul', 'atelier', 'Cahul', 'Cahul', 'str. Exemplu 3']] as $i => [$n, $sec, $d, $l, $a]) {
+            $pr = \App\Models\Prospect::query()->firstOrCreate(['name' => $n], ['sector' => $sec, 'district' => $d, 'locality_name' => $l, 'address' => $a, 'source' => 'date demonstrative', 'status' => 'new', 'confirmed' => []]);
+            if ($i === 0 && $pr->status === 'new') {
+                $radar->approve($pr, $agent, now('Europe/Chisinau')->toDateString(), $admin);
+            }
+        }
+        app(\App\Services\FieldRules::class)->dueCalls();
+        \App\Models\AgentTask::query()->firstOrCreate(['dedup_key' => 'demo:admin-task'], ['agent_id' => $agent->id, 'type' => 'admin', 'title' => 'Sarcină demonstrativă de la administrator', 'details' => 'Verifică afișajul de la punctul din Chișinău.', 'due_on' => now('Europe/Chisinau')->addDay()->toDateString(), 'created_by' => $admin->id]);
+
         $this->info('Date demonstrative create. Conturi: admin@ / contabil@ / agent@ / client@demo.argento.test, patron@demo-construct.test, magazin@demo-construct.test, patron@demo-feronerie.test.');
 
         return self::SUCCESS;

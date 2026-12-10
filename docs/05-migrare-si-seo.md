@@ -31,6 +31,30 @@ Exportul privat (clienți, comenzi) nu a fost primit; când sosește, se păstre
 
 Lista completă, pe element: *Sistem → Importuri catalog → Raport CSV*.
 
+## Copia completă a sitului vechi (10.12.2026)
+
+Făcută înainte de oprirea sitului vechi, din sursele publice (WooCommerce Store API și WordPress REST). Comparația cu instantaneul inițial: **0 produse noi, 0 lipsă, 0 prețuri schimbate**.
+
+| Ce | Câte | Unde este păstrat |
+|---|---|---|
+| Produse / variații cu prețuri | 533 / 1.759 | `database/snapshots/argento-public-2026-12-10/` (în git) și baza de date |
+| Categorii | 51 (una goală: „Plăci multicui”) | idem |
+| Branduri | 15 (două goale: GEBOL, Vormann) | idem |
+| Logouri de brand / imagini de categorie | 13 / 50 | `public/media/wc/` (în git) |
+| Etichete | 522 în WordPress, 439 folosite | instantaneu |
+| Imagini de produs | 723 fișiere valide + miniaturi (2.152 fișiere, 109 MB) | `public/media/wc/` (în git) |
+| Lista bibliotecii media | 3.799 intrări, ~1,66 GB | `wp-media.json.gz` (lista); fișierele se descarcă separat în `storage/app/wp-archive/` și **nu** sunt în git |
+| Documente atașate produselor (fișe tehnice, DoP, cataloage) | 134 fișiere la 153 de produse | numai lista: `product-documents.json.gz` |
+
+Ce **nu** s-a putut copia din exterior:
+
+- **9 imagini de produs** răspund 404 pe situl vechi (lipsesc și acolo).
+- **Documentele PDF ale produselor (134) și 660 de imagini din descrieri** sunt găzduite pe `maistor.ro`, nu pe argento.md. Acel domeniu nu este accesibil din mediul de lucru. Fișierele nu dispar la oprirea argento.md, dar noul sit va depinde de maistor.ro până când sunt copiate.
+- **Clienți, comenzi, conturi, meniuri, setări WooCommerce, cupoane**: nu sunt publice. Se pot prelua numai dintr-un export autorizat sau din copia bazei de date WordPress.
+- **Atribute pe variații**: situl vechi nu le are completate (un singur produs are un tabel de atribute, cu „Greutate: nu se aplică”).
+
+**Înainte de oprirea sitului vechi, beneficiarul trebuie să păstreze o copie completă WordPress (fișiere + baza de date)** din cPanel. Este singura sursă pentru clienți și comenzi.
+
 ## SEO
 
 Măsurat cu Lighthouse 12, mobil, **local** (nu pe găzduirea reală), 10.12.2026:

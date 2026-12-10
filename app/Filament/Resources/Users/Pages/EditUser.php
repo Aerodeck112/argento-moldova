@@ -26,6 +26,7 @@ class EditUser extends EditRecord
         $record->role = $data['role'];
         $record->company_id = in_array($data['role'], ['b2b_buyer', 'b2b_admin'], true) ? ($data['company_id'] ?? null) : null;
         $record->is_active = (bool) ($data['is_active'] ?? true);
+        $record->car_plate = $data['role'] === 'agent' ? (trim((string) ($data['car_plate'] ?? '')) ?: null) : null;
         $record->save();
         \App\Models\AuditLog::record('user.updated', $record, $before, ['role' => $record->role, 'is_active' => $record->is_active, 'company_id' => $record->company_id]);
 

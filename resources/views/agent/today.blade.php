@@ -8,7 +8,7 @@
     <p><strong>{{ $nextVisit->company?->name ?? $nextVisit->prospect?->name ?? $nextVisit->title }}</strong>
       @if($nextVisit->prospect)<br><span class="mut sm">{{ $nextVisit->prospect->locality_name }}{{ $nextVisit->prospect->address ? ', '.$nextVisit->prospect->address : '' }}</span>@endif
       @if($nextVisit->due_on)<br><span class="tag {{ $nextVisit->due_on->toDateString() < $today ? 'red' : '' }}">{{ $nextVisit->due_on->format('d.m.Y') }}</span>@endif
-      @if($nextVisit->details)<br><span class="sm">{{ $nextVisit->details }}</span>@endif</p>
+      @if($nextVisit->details && ! $nextVisit->prospect)<br><span class="sm">{{ $nextVisit->details }}</span>@endif</p>
     <a class="btn" href="{{ u('/agent/vizita/') }}?{{ $nextVisit->company_id ? 'firma='.$nextVisit->company_id : 'prospect='.$nextVisit->prospect_id }}">Înregistrează vizita</a>
   @else
     <p class="mut">Nicio vizită planificată. Vizite înregistrate azi: {{ $visitsToday }}.</p>

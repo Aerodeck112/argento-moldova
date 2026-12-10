@@ -1,6 +1,6 @@
 # Dicționar de date
 
-Generat din schema reală (migrări), versiunea 0.1.1. Sumele sunt întregi în bani (`*_minor`, 1 MDL = 100), procentele în sutimi de procent (`*_bp`, 700 = 7%).
+Generat din schema reală (migrări), versiunea 0.2.0. Sumele sunt întregi în bani (`*_minor`, 1 MDL = 100), procentele în sutimi de procent (`*_bp`, 700 = 7%).
 
 
 ## addresses
@@ -803,3 +803,242 @@ Depozite
 | is_pickup_point | tinyint(1) | nu |  |
 | created_at | timestamp | da |  |
 | updated_at | timestamp | da |  |
+
+## prospects
+Prospecți (Radar și „Client nou” al agentului)
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| name | varchar(255) | nu |  |
+| idno | varchar(13) | da | index |
+| sector | varchar(32) | da | index |
+| activity | varchar(255) | da |  |
+| district | varchar(120) | da | index |
+| locality_name | varchar(160) | da | index |
+| address | varchar(255) | da |  |
+| address_key | varchar(190) | da | index; adresă normalizată, pentru punctul fizic |
+| phone | varchar(32) | da |  |
+| phone_key | varchar(20) | da | index; telefon normalizat, pentru duplicate |
+| email | varchar(255) | da |  |
+| website | varchar(255) | da |  |
+| contact_name | varchar(255) | da |  |
+| source | varchar(120) | nu |  |
+| verified_on | date | da | data verificării la sursă |
+| has_outlet | tinyint(1) | da | punct comercial: da / nu / necunoscut |
+| confirmed | longtext | da | câmpurile confirmate pe teren; restul sunt neverificate |
+| potential | varchar(8) | da |  |
+| space_available | tinyint(1) | da |  |
+| discussed_terms | text | da |  |
+| next_action | varchar(255) | da |  |
+| next_on | date | da |  |
+| status | varchar(16) | nu | index |
+| agent_id | bigint(20) unsigned | da | index |
+| company_id | bigint(20) unsigned | da | index |
+| outlet_id | bigint(20) unsigned | da |  |
+| created_by | bigint(20) unsigned | da |  |
+| approved_by | bigint(20) unsigned | da |  |
+| approved_at | timestamp | da |  |
+| reject_reason | varchar(500) | da |  |
+| import_batch_id | bigint(20) unsigned | da | index |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## prospect_imports
+Importuri de fișiere în Radar, cu sursa și dreptul de reutilizare
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| filename | varchar(255) | nu |  |
+| source | varchar(120) | nu |  |
+| license_note | varchar(500) | nu | dreptul de reutilizare declarat la import |
+| verified_on | date | da | data verificării la sursă |
+| rows_total | int(10) unsigned | nu |  |
+| rows_created | int(10) unsigned | nu |  |
+| rows_duplicate | int(10) unsigned | nu |  |
+| rows_invalid | int(10) unsigned | nu |  |
+| report | longtext | da |  |
+| user_id | bigint(20) unsigned | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## visits
+Vizite ale agenților
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| client_uuid | char(36) | nu | unic; generat pe telefon; retrimiterea nu creează duplicate |
+| agent_id | bigint(20) unsigned | nu | index |
+| company_id | bigint(20) unsigned | da | index |
+| outlet_id | bigint(20) unsigned | da | index |
+| prospect_id | bigint(20) unsigned | da | index |
+| visited_at | timestamp | nu |  |
+| received_at | timestamp | da |  |
+| geo_status | varchar(12) | nu | ok = coordonate GPS; declared = locație declarată cu motiv |
+| lat | decimal(10,7) | da |  |
+| lng | decimal(10,7) | da |  |
+| accuracy_m | int(10) unsigned | da |  |
+| declared_location | varchar(255) | da |  |
+| geo_reason | varchar(32) | da |  |
+| notes | text | da |  |
+| interests | varchar(1000) | da |  |
+| objections | varchar(1000) | da |  |
+| contact | varchar(255) | da |  |
+| payment_promise_on | date | da |  |
+| payment_promise_minor | bigint(20) unsigned | da |  |
+| return_on | date | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## field_files
+Fișiere private de teren (poze, contracte)
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| owner_type | varchar(16) | nu | index |
+| owner_id | bigint(20) unsigned | nu | index |
+| uploaded_by | bigint(20) unsigned | nu |  |
+| path | varchar(255) | nu | în storage/app/private, fără acces public |
+| mime | varchar(64) | nu |  |
+| size | int(10) unsigned | nu |  |
+| sha256 | char(64) | nu | suma de control a fișierului |
+| page | smallint(5) unsigned | nu |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## contracts
+Contracte încărcate, pe versiuni
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| company_id | bigint(20) unsigned | nu | index |
+| outlet_id | bigint(20) unsigned | da |  |
+| number | varchar(64) | da |  |
+| version | smallint(5) unsigned | nu |  |
+| signed_on | date | da |  |
+| expires_on | date | da |  |
+| note | varchar(1000) | da |  |
+| uploaded_by | bigint(20) unsigned | nu |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## stand_models
+Catalogul modelelor de stand
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| name | varchar(255) | nu |  |
+| dimensions | varchar(255) | da |  |
+| capacity | varchar(255) | da |  |
+| photo_path | varchar(255) | da |  |
+| description | text | da |  |
+| is_active | tinyint(1) | nu |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## stands
+Standuri fizice
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| code | varchar(24) | nu | unic; identificatorul fizic de pe stand |
+| stand_model_id | bigint(20) unsigned | da |  |
+| owner | varchar(16) | nu |  |
+| company_id | bigint(20) unsigned | nu | index |
+| outlet_id | bigint(20) unsigned | da | index |
+| status | varchar(16) | nu | index |
+| installed_on | date | da |  |
+| responsible_id | bigint(20) unsigned | da |  |
+| assortment | text | da |  |
+| goods_status | varchar(16) | da | expusă / livrată / facturată / custodie |
+| last_checked_on | date | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## stand_events
+Istoricul fiecărui stand
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| stand_id | bigint(20) unsigned | nu | index |
+| type | varchar(16) | nu |  |
+| user_id | bigint(20) unsigned | nu |  |
+| outlet_id | bigint(20) unsigned | da |  |
+| note | varchar(1000) | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## agent_tasks
+Sarcini ale agenților (apeluri de scadență, vizite, sarcini de la administrator, poze mașină)
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| agent_id | bigint(20) unsigned | nu | index |
+| type | varchar(16) | nu | index |
+| title | varchar(255) | nu |  |
+| details | varchar(1000) | da |  |
+| company_id | bigint(20) unsigned | da | index |
+| prospect_id | bigint(20) unsigned | da |  |
+| invoice_id | bigint(20) unsigned | da | index |
+| due_on | date | da | index |
+| status | varchar(12) | nu | index |
+| result | varchar(16) | da |  |
+| result_note | varchar(1000) | da |  |
+| closed_at | timestamp | da |  |
+| dedup_key | varchar(80) | da | unic; regulile automate nu creează aceeași sarcină de două ori |
+| created_by | bigint(20) unsigned | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## call_logs
+Apeluri inițiate din aplicație și rezultatul ales de agent
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| agent_task_id | bigint(20) unsigned | da | index |
+| agent_id | bigint(20) unsigned | nu | index |
+| company_id | bigint(20) unsigned | da | index |
+| invoice_id | bigint(20) unsigned | da |  |
+| phone | varchar(32) | nu |  |
+| initiated_at | timestamp | nu | ora apăsării butonului; conectarea și durata nu sunt confirmate |
+| result | varchar(16) | da |  |
+| promise_on | date | da |  |
+| callback_on | date | da |  |
+| note | varchar(1000) | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## car_reports
+Raportul săptămânal cu pozele mașinii de firmă
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| id | bigint(20) unsigned | nu | cheie primară |
+| agent_id | bigint(20) unsigned | nu | index |
+| week | varchar(8) | nu | săptămâna ISO în Europe/Chisinau |
+| car_plate | varchar(16) | da |  |
+| status | varchar(12) | nu | index |
+| is_late | tinyint(1) | nu | lipseau pozele luni la 09:00 |
+| submitted_at | timestamp | da |  |
+| reviewed_by | bigint(20) unsigned | da |  |
+| reviewed_at | timestamp | da |  |
+| reject_reason | varchar(500) | da |  |
+| reminded_at | timestamp | da |  |
+| late_notified_at | timestamp | da |  |
+| created_at | timestamp | da |  |
+| updated_at | timestamp | da |  |
+
+## users (adăugat în 0.2.0)
+
+| Coloană | Tip | Gol permis | Observații |
+|---|---|---|---|
+| car_plate | varchar(16) | da | mașina de firmă a agentului; gol = fără regula săptămânală |

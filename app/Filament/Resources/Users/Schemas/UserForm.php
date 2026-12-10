@@ -26,6 +26,8 @@ class UserForm
                 ->relationship('outlets', 'name', fn ($query, Get $get) => $query->where('company_id', $get('company_id') ?: 0))
                 ->visible(fn (Get $get) => $get('role') === 'b2b_buyer')
                 ->helperText('Responsabilul de magazin comandă și vede documente numai pentru aceste puncte.'),
+            TextInput::make('car_plate')->label('Mașina de firmă (număr)')->maxLength(16)->visible(fn (Get $get) => $get('role') === 'agent')
+                ->helperText('Dacă este completat, agentul trimite săptămânal poze ale mașinii (notificare vineri 17:00, termen luni 09:00).'),
             TextInput::make('password')->password()->revealable()->minLength(10)
                 ->dehydrated(fn ($state) => filled($state))->required(fn (string $operation) => $operation === 'create')
                 ->helperText('Minimum 10 caractere. La editare, lăsați gol pentru a păstra parola.'),

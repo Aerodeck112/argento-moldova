@@ -1,11 +1,11 @@
-# Stare reală la versiunea 0.1.1 (10.12.2026)
+# Stare reală la versiunea 0.2.0 (10.12.2026)
 
 ## Unde s-a testat
 
 Totul a fost testat **numai local** (container Linux, PHP 8.3, MariaDB 10.11, serverul de dezvoltare PHP). **Nimic nu a fost testat pe găzduirea cPanel reală**, pentru că nu am acces la ea.
 Schimbul cu 1C a fost testat numai cu adaptorul simulat. Niciun e-mail real nu a fost trimis.
 
-## Teste automate: 62, toate trec (`php artisan test`)
+## Teste automate: 78, toate trec (`php artisan test`)
 
 | Suită | Ce demonstrează |
 |---|---|
@@ -16,6 +16,8 @@ Schimbul cu 1C a fost testat numai cu adaptorul simulat. Niciun e-mail real nu a
 | `PortalIsolationTest` | Două firme cu condiții diferite; o firmă nu vede nimic din cealaltă; două puncte sub același IDNO; responsabilul nu poate comanda pentru alt punct nici cu identificator modificat |
 | `OnecExchangeTest` | Idempotență, timeout cu reconciliere, reîncercări, eroare de mapare, stoc fără dublă scădere, facturare parțială, plată, stornare |
 | `UpdaterTest` | Semnătură, fișier alterat, căi interzise, revenire automată, restaurare |
+| `AgentFieldTest` | Agentul vede numai firmele sale; vizită cu oră și coordonate, fără duplicat la retrimitere; fără GPS cere locație declarată și motiv; poze private; duplicate și sucursale la client nou; comanda agentului la prețul firmei și prin aprobare; comanda trimisă offline se reverifică; sarcina de apel cu 2 zile înainte, o singură dată, închisă la încasare/stornare; butonul de apel; poze mașină vineri 17:00 / luni 09:00 fără notificări duble; contract pe versiuni; cerere de condiții cu vizită și contract; ciclul standului |
+| `RadarTest` | Import din fișier cu duplicate, sucursale, rânduri invalide și reimport fără dubluri; nicio comunicare către firme; scor explicabil; aprobarea creează o singură sarcină de vizită; acoperire pe raioane |
 
 Verificat manual în browser: paginile magazinului (desktop și telefon), toate ecranele panoului pentru administrator și contabilă, aprobarea condițiilor din interfață, setările (refuzul activării transferului fără date, IBAN greșit), portalul B2B pe telefon, instalarea din arhivă și actualizarea 0.1.0 → 0.1.1 cu restaurare.
 
@@ -30,17 +32,34 @@ contract 1C + adaptor simulat + jurnal · instalator · arhivă instalabilă · 
 - **Traduceri:** numai formularul de parteneriat (RO/RU); traducerile administrabile ale catalogului nu există.
 - **2FA:** obligatoriu la panou (TOTP), neverificat cu un telefon real în această sesiune.
 - **Copii de siguranță:** la cerere și la actualizare; fără programare automată și fără trimitere în afara serverului.
-- **Acces temporar la documente private și validarea fișierelor încărcate:** platforma nu primește încă documente (contracte, poze); vin cu etapa 3.
+- **Documente private:** pozele și contractele se păstrează în afara zonei publice și se deschid numai după verificarea drepturilor (tip și mărime validate la încărcare). Nu există scanare antivirus.
+
+## Etapa 3: ce este construit și verificat (0.2.0)
+
+Verificat în browser pe ecran de telefon, cu contul demonstrativ de agent: toate ecranele, vizită cu coordonate (locație simulată de browser), vizită salvată cu rețeaua oprită și trimisă singură la revenire, comandă pentru SKU 119MSTCLD160 ajunsă în „Așteaptă aprobare”. În panou: importul unui CSV în Radar din interfață și fereastra de scor.
+
+- **Aplicația agentului** (`/agent/`): Astăzi, clienți, fișa clientului, scanare de zonă, client nou, vizită, comandă, apel de scadență, mașină, contracte, standuri.
+- **Reguli în cron:** apeluri de scadență și poze mașină.
+- **Panou → „Teren și Radar”:** prospecți (import CSV/XLSX, scor, alocare, respingere), acoperire, vizite, sarcini, poze mașini (aprobare / refuz motivat), standuri, modele de stand, contracte.
+
+### Limite reale ale etapei 3
+
+- **Nu a fost încercată pe un telefon real.** GPS-ul, camera și comportamentul fără semnal au fost verificate numai în browserul de test.
+- **Fără semnal:** funcționează pentru o pagină deja deschisă (vizită, client nou, comandă). Aplicația nu se poate *deschide* fără semnal și pozele nu se păstrează offline.
+- **Hartă:** nu există. Zona și traseul sunt liste. O hartă cere alegerea unui furnizor.
+- **Traseu propus:** grupare pe raion și localitate, fără distanțe și fără ordine optimă.
+- **Apel:** se înregistrează numai apăsarea butonului și rezultatul ales de agent. Durata și conectarea cer integrare telefonică.
+- **Standuri:** fără cod QR, fără sortiment pe articole (text liber), fără raport pe stand. Catalogul de modele are un singur exemplu demonstrativ; fotografiile modelelor nu se pot încărca încă.
+- **Radar:** numai fișiere proprii și prospecți adăugați de agenți. Niciun conector extern. Scorul este o regulă fixă. „Proximitatea traseului” înseamnă doar „există clienți în aceeași localitate / raion”.
+- **Legarea prospect → firmă** (pentru parcurs) nu are încă buton; se face numai din baza de date.
+- **2FA pentru agenți:** agentul intră prin autentificarea magazinului, fără al doilea factor. 2FA este obligatoriu numai în panou (administrator, contabilă).
+- **Notificările** (vineri/luni) sunt e-mailuri puse în coadă; în staging nu se expediază. Nu există notificări push.
 
 ## Neînceput
 
-Aplicația de agent (vizite, client nou, comandă din teren, offline, GPS, standuri, contracte, sarcini de scadență, poza săptămânală a mașinii) · Radar · asistentul AI ·
-promoții · adaptorul 1C real · migrarea clienților și a comenzilor vechi · manualul agentului.
-
-Scenariul de recepție din cerință este acoperit de la „administratorul aprobă condițiile” până la „partenerul vede comanda, factura și soldul în portal” (cu 1C simulat).
-Începutul (Radar → agent → vizită → propunere din teren) și sfârșitul (sarcina de apel cu 2 zile înainte de scadență) **nu sunt construite**.
+Asistentul AI · tabloul de bord al directorului · promoții · traduceri administrabile · adaptorul 1C real · migrarea clienților și a comenzilor vechi · copii de siguranță programate.
 
 ## Date de probă
 
 `php artisan argento:demo --password=<parolă>` (numai în staging) creează: administrator, contabilă, agent, client retail, două firme fictive cu două puncte fiecare
-(una cu condiții aprobate, una cu cerere în așteptare) și trei comenzi (una nouă, una cu ofertă de transport, una de aprobat).
+(una cu condiții aprobate, una cu cerere în așteptare) și trei comenzi (una nouă, una cu ofertă de transport, una de aprobat). Pentru teren: agentul are mașina `DEMO 001`, trei prospecți (unul alocat), o factură scadentă peste două zile (cu sarcina de apel) și o sarcină de la administrator.

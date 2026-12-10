@@ -15,6 +15,7 @@ class CreateUser extends CreateRecord
         $user->role = $data['role'];
         $user->company_id = in_array($data['role'], ['b2b_buyer', 'b2b_admin'], true) ? ($data['company_id'] ?? null) : null;
         $user->is_active = (bool) ($data['is_active'] ?? true);
+        $user->car_plate = $data['role'] === 'agent' ? (trim((string) ($data['car_plate'] ?? '')) ?: null) : null;
         $user->save();
         \App\Models\AuditLog::record('user.created', $user, null, ['role' => $user->role, 'email' => $user->email]);
 

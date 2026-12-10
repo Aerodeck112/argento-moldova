@@ -9,4 +9,4 @@
 | `05-migrare-si-seo.md` | Raport de migrare, redirecționări, rezultate Lighthouse |
 | `06-instalare-si-actualizare.md` | Instalare cPanel, cron, copii, actualizare semnată, plan de comutare și revenire |
 | `07-stare-si-teste.md` | Ce este gata, ce s-a testat și unde, ce lipsește |
-| `manuale/` | Administrator, contabilitate, client B2B (manualul agentului vine cu etapa 3) |
+| `manuale/` | Administrator, contabilitate, agent, client B2B |
