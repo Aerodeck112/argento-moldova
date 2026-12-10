@@ -49,7 +49,7 @@ class EditOrder extends EditRecord
                 }),
             Action::make('reject')->label('Refuză')->color('danger')->icon('heroicon-o-x-mark')
                 ->visible(fn (Order $record) => $isAdmin() && in_array($record->approval_status, ['pending', 'recheck'], true))
-                ->schema([Textarea::make('reason')->label('Motivul (îl vede clientul)')->required()->rows(3)])
+                ->modalSubmitActionLabel('Refuză comanda')->schema([Textarea::make('reason')->label('Motivul (îl vede clientul)')->required()->rows(3)])
                 ->action(function (Order $record, array $data) {
                     app(ApprovalService::class)->decideOrder($record, auth()->user(), 'rejected', $data['reason']);
                     $this->done('Comandă refuzată; rezervările de stoc au fost eliberate.');

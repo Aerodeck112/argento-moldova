@@ -30,6 +30,8 @@ class CompanyResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     public static function canAccess(): bool
     {
         return in_array(auth()->user()?->role, ['admin', 'accountant'], true);
@@ -48,7 +50,8 @@ class CompanyResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\TermsRelationManager::class,
+            RelationManagers\OutletsRelationManager::class,
         ];
     }
 

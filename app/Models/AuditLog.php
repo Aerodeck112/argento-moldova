@@ -17,7 +17,7 @@ class AuditLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    public static function record(string $action, ?Model $entity = null, ?array $before = null, ?array $after = null, ?string $note = null): void
+    public static function record(string $action, ?Model $entity = null, ?array $before = null, ?array $after = null, ?string $note = null): bool
     {
         static::query()->create([
             'user_id' => auth()->id(),
@@ -29,5 +29,7 @@ class AuditLog extends Model
             'ip' => app()->runningInConsole() ? null : request()->ip(),
             'note' => $note,
         ]);
+
+        return true;
     }
 }

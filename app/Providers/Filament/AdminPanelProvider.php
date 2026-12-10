@@ -23,6 +23,25 @@ class AdminPanelProvider extends PanelProvider
 {
     public function boot(): void
     {
+        // Orice modificare de zonă sau localitate făcută din panou publică o versiune nouă de reguli (dacă s-a schimbat ceva).
+        foreach ([\App\Models\ShippingZone::class, \App\Models\Locality::class] as $m) {
+            $republish = fn () => auth()->check() && ! app()->runningInConsole() && app(\App\Services\ShippingService::class)->publish('Modificare din panou: '.(auth()->user()?->name ?? 'sistem'));
+            $m::saved($republish);
+            $m::deleted($republish);
+        }
+        // Modificările comerciale intră în jurnal cu valorile vechi și noi.
+        foreach ([\App\Models\Variant::class, \App\Models\Product::class, \App\Models\ShippingZone::class, \App\Models\Locality::class,
+            \App\Models\Company::class, \App\Models\Outlet::class, \App\Models\Redirect::class, \App\Models\Page::class, \App\Models\NotificationTemplate::class] as $m) {
+            $m::updated(function ($model) {
+                $after = \Illuminate\Support\Arr::except($model->getChanges(), ['updated_at', 'search_text']);
+                if ($after !== [] && auth()->check()) {
+                    \App\Models\AuditLog::record('admin.updated', $model, array_intersect_key($model->getOriginal(), $after), $after);
+                }
+            });
+            $m::created(fn ($model) => auth()->check() && \App\Models\AuditLog::record('admin.created', $model));
+            $m::deleted(fn ($model) => auth()->check() && \App\Models\AuditLog::record('admin.deleted', $model, \Illuminate\Support\Arr::except($model->getOriginal(), ['search_text'])));
+        }
+
         $labels = config('admin_labels');
         $label = fn (string $name) => $labels[$name] ?? null;
 
