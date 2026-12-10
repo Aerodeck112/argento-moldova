@@ -19,8 +19,19 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ShippingService::class);
     }
 
+    private function bindOnec(): void
+    {
+        $this->app->singleton(\App\Domain\Onec\OnecAdapter::class, function () {
+            return match (config('argento.onec.driver')) {
+                'simulated' => new \App\Domain\Onec\SimulatedOnecAdapter(config('argento.onec.sim_dir')),
+                default => throw new \RuntimeException('Adaptor 1C necunoscut: '.config('argento.onec.driver')),
+            };
+        });
+    }
+
     public function boot(): void
     {
+        $this->bindOnec();
         Paginator::defaultView('shop.partials.pager');
         // date comune antetului și paginilor magazinului, calculate o singură dată pe cerere
         $shared = null;

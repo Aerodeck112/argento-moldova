@@ -84,7 +84,23 @@ class EditOrder extends EditRecord
                     app(AccountingQueue::class)->move($record, 'to_pick', auth()->user());
                     $this->done('Comanda este la dumneavoastră.');
                 }),
-            Action::make('sent')->label('Marchează trimisă în 1C')->color('primary')->icon('heroicon-o-paper-airplane')
+            Action::make('push1c')->label('Trimite în 1C')->color('primary')->icon('heroicon-o-paper-airplane')
+                ->visible(fn (Order $record) => in_array($record->accounting_status, ['to_pick', 'sent'], true))
+                ->requiresConfirmation()->modalDescription(fn () => 'Adaptor activ: '.app(\App\Domain\Onec\OnecAdapter::class)->name().'. Aceeași comandă nu poate crea două documente: retrimiterea folosește aceeași cheie.')
+                ->action(function (Order $record) {
+                    $log = app(\App\Services\OnecSync::class)->pushOrder($record, auth()->user());
+                    $this->record->refresh();
+                    $this->fillForm();
+                    $n = Notification::make();
+                    match ($log->status) {
+                        'confirmed' => $n->title('1C a confirmat documentul '.$log->external_key.'.')->success(),
+                        'mapping_error' => $n->title('Eroare de mapare')->body($log->error)->danger()->persistent(),
+                        'sent' => $n->title('Trimisă, fără răspuns')->body('Rezultatul va fi reconciliat automat la următoarea rulare. '.$log->error)->warning()->persistent(),
+                        default => $n->title('1C nu a putut fi contactat')->body($log->error.' Se reîncearcă automat.')->warning()->persistent(),
+                    };
+                    $n->send();
+                }),
+            Action::make('sent')->label('Marchează trimisă manual')->color('gray')->icon('heroicon-o-pencil-square')
                 ->visible($acc(['to_pick']))
                 ->action(function (Order $record) {
                     app(AccountingQueue::class)->move($record, 'sent', auth()->user(), 'Introdusă manual din exportul structurat.');

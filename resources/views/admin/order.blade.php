@@ -75,7 +75,7 @@
         <div class="c x"><h3>Facturi din 1C</h3>
             <table><thead><tr><th>Număr</th><th>Data</th><th>Scadență</th><th class="r">Valoare</th><th class="r">Sold</th></tr></thead><tbody>
             @foreach ($o->invoices as $inv)
-                <tr><td class="mono">{{ $inv->number }}</td><td>{{ $inv->issued_on }}</td><td>{{ $inv->due_on }}</td><td class="r">{{ $m($inv->total_minor) }}</td><td class="r">{{ $m($inv->balance_minor) }}</td></tr>
+                <tr><td class="mono">{{ $inv->number }}</td><td>{{ $inv->issued_on?->format("d.m.Y") }}</td><td>{{ $inv->due_on?->format("d.m.Y") ?? "—" }}</td><td class="r">{{ $m($inv->total_minor) }}</td><td class="r">{{ $m($inv->balance_minor) }}</td></tr>
             @endforeach
             </tbody></table>
         </div>

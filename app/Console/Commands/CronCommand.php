@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\OutboxEmail;
+use App\Models\SyncState;
+use App\Services\Mailer;
+use App\Services\OnecSync;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * Singura intrare de cron pentru cPanel (la 5 minute):  php artisan argento:cron
+ * Blocarea împiedică suprapunerea a două rulări; fiecare sarcină e independentă, iar eșecul uneia nu le oprește pe celelalte.
+ * Sarcinile sunt idempotente, deci o rulare ratată se recuperează la următoarea.
+ */
+class CronCommand extends Command
+{
+    protected $signature = 'argento:cron';
+
+    protected $description = 'Rulează sarcinile periodice (e-mailuri, schimb 1C) fără suprapunere';
+
+    public function handle(): int
+    {
+        $lock = Cache::lock('argento:cron', 600);
+        if (! $lock->get()) {
+            $this->line('O rulare anterioară este încă activă; ies.');
+
+            return self::SUCCESS;
+        }
+        try {
+            $this->task('e-mailuri', function () {
+                $n = 0;
+                foreach (OutboxEmail::query()->whereIn('status', ['queued', 'failed'])->where('attempts', '<', 5)->orderBy('id')->limit(40)->get() as $m) {
+                    app(Mailer::class)->send($m);
+                    $n++;
+                }
+
+                return $n;
+            });
+            $this->task('1C: comenzi de reluat', fn () => app(OnecSync::class)->retryDue());
+            $this->task('1C: stoc', fn () => $this->due('stock', config('argento.onec.stock_every_minutes')) ? json_encode(app(OnecSync::class)->syncStock()['updated']) : 'nu e scadent');
+            $this->task('1C: facturi și plăți', fn () => $this->due('invoices', config('argento.onec.invoices_every_minutes')) ? json_encode(app(OnecSync::class)->syncInvoices()) : 'nu e scadent');
+        } finally {
+            $lock->release();
+        }
+
+        return self::SUCCESS;
+    }
+
+    private function due(string $stream, int $minutes): bool
+    {
+        $last = SyncState::query()->find($stream)?->last_attempt_at;
+
+        return $last === null || $last->diffInMinutes(now()) >= $minutes;
+    }
+
+    private function task(string $name, \Closure $run): void
+    {
+        try {
+            $this->line($name.': '.$run());
+        } catch (\Throwable $e) {
+            report($e);
+            $this->error($name.': '.$e->getMessage());
+        }
+    }
+}
