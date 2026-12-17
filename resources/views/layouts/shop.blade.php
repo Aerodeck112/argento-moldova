@@ -85,7 +85,7 @@
     <div><h2>Catalog</h2><ul>@foreach($navCategories as $c)<li><a href="{{ $c->url() }}">{{ Str::title(mb_strtolower($c->name)) }}</a></li>@endforeach</ul></div>
     <div><h2>Informații</h2><ul>@foreach(($menu['header'] ?? collect())->concat($menu['footer'] ?? collect()) as $m)<li><a href="{{ u($m->url) }}">{{ $m->label }}</a></li>@endforeach</ul></div>
   </div>
-  <div class="legal">© {{ date('Y') }} {{ $co['name'] ?? 'Argento Metal SRL' }}</div>
+  <div class="legal">© {{ date('Y') }} {{ $co['name'] ?? 'Argento Metal SRL' }} · Site realizat de <a href="https://vitim.ro/servicii/site-uri-web" rel="noopener" target="_blank">VITIM</a></div>
 </footer>
 <script src="{{ asset('js/shop.js') }}?v={{ config('argento.version') }}" defer></script>
 </body>
