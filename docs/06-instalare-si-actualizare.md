@@ -5,13 +5,13 @@ Serverul nu are nevoie de SSH, Composer sau Node. Cerințe: PHP ≥ 8.2 cu pdo_m
 ## Instalare (staging întâi)
 
 1. În cPanel creați un subdomeniu de probă (ex. `nou.argento.md`) cu **Document Root = `argento/public`** (nu `public_html` direct: aplicația trebuie să stea în afara directorului public).
-2. File Manager → încărcați `argento-<versiune>.zip` în directorul home și dezarhivați (rezultă `~/argento`).
+2. File Manager → încărcați în directorul home `argento-<versiune>-partea-1-aplicatie.zip` și dezarhivați (rezultă `~/argento`). Apoi încărcați și dezarhivați în același loc `argento-<versiune>-partea-2-documente-maistor.zip`: adaugă `~/argento/public/media/maistor` (fișele PDF și imaginile din descrieri). Pachetul este împărțit în două doar din cauza mărimii.
 3. MySQL Databases → bază nouă + utilizator cu toate drepturile pe ea.
 4. File Manager → creați `argento/storage/install.secret` cu un text ales de dvs., de minimum 20 de caractere.
 5. Deschideți `https://nou.argento.md/install.php`: verificarea mediului, apoi secretul, baza de date și contul de administrator.
 6. După „Instalare încheiată” instalatorul se închide singur (răspunde 404) și șterge secretul. Configurarea este în `argento/.env`, inaccesibil din web.
 7. Cron Jobs → la 5 minute: `php /home/<cont>/argento/artisan argento:cron`
-8. `/admin` → la prima intrare configurați codul 2FA. Apoi *Sistem → Importuri catalog → Simulare import*, verificați raportul, apoi *Importă catalogul* și *Verifică imaginile*.
+8. `/admin` → la prima intrare configurați codul 2FA. Apoi *Sistem → Importuri catalog → Simulare import*, verificați raportul, apoi *Importă catalogul* și *Verifică imaginile*. Imaginile sunt deja în pachet, deci verificarea nu are nevoie de situl vechi (probat la 18.12.2026 cu rețeaua tăiată: 533 de produse, 723 de imagini valide, 9 lipsă și pe situl vechi).
 
 Site-ul pornește în **staging**: antet și meta `noindex`, `robots.txt` cu `Disallow: /`, e-mailurile nu pleacă (se văd în *Sistem → E-mailuri trimise*, marcate „reținut”).
 Trecerea în producție = `ARGENTO_STAGING=false` în `.env` + date SMTP, numai după validarea dvs.
