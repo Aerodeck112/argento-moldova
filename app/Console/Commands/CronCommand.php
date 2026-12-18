@@ -39,6 +39,13 @@ class CronCommand extends Command
 
                 return $n;
             });
+            $this->task('campanii email', fn () => app(\App\Services\Marketing::class)->tick());
+            $this->task('prospectare AI', function () {
+                $s = app(\App\Services\Ai\AiProspector::class)->runNext();
+
+                return $s ? "{$s->district} / {$s->sector}: {$s->status}, {$s->added} adăugate" : 'nimic în coadă';
+            });
+            $this->task('jurnal chat: curățare', fn () => \App\Models\ChatLog::query()->where('created_at', '<', now()->subDays(90))->delete());
             $this->task('1C: comenzi de reluat', fn () => app(OnecSync::class)->retryDue());
             $this->task('1C: stoc', fn () => $this->due('stock', config('argento.onec.stock_every_minutes')) ? json_encode(app(OnecSync::class)->syncStock()['updated']) : 'nu e scadent');
             $this->task('1C: facturi și plăți', fn () => $this->due('invoices', config('argento.onec.invoices_every_minutes')) ? json_encode(app(OnecSync::class)->syncInvoices()) : 'nu e scadent');

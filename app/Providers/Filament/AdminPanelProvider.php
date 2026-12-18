@@ -96,6 +96,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('B2B'),
                 NavigationGroup::make('Catalog'),
                 NavigationGroup::make('Conținut'),
+                NavigationGroup::make('Marketing'),
                 NavigationGroup::make('Livrare și plată'),
                 NavigationGroup::make('Sistem'),
             ])

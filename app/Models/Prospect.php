@@ -25,7 +25,7 @@ class Prospect extends Model
         return $this->hasMany(Visit::class);
     }
 
-    public const SECTORS = ['magazin_materiale' => 'Magazin de materiale', 'feronerie' => 'Feronerie', 'constructii' => 'Firmă de construcții', 'distribuitor' => 'Distribuitor', 'atelier' => 'Atelier', 'altul' => 'Altul'];
+    public const SECTORS = ['magazin_materiale' => 'Magazin de materiale', 'feronerie' => 'Feronerie', 'constructii' => 'Firmă de construcții', 'acoperisuri' => 'Acoperișuri și tinichigerie', 'instalatii' => 'Instalații și amenajări', 'distribuitor' => 'Distribuitor', 'atelier' => 'Atelier', 'productie' => 'Producător / confecții metalice', 'altul' => 'Altul'];
 
     public const STATUSES = ['new' => 'Nou', 'approved' => 'Alocat agentului', 'visited' => 'Vizitat', 'converted' => 'Devenit client', 'rejected' => 'Respins'];
 

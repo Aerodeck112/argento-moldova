@@ -33,3 +33,66 @@ Conținut → Blocuri homepage.
 - **Slider cu imagini**: deschideți blocul și, la fiecare imagine, completați titlul, textul, textul și adresa butonului și eticheta scurtă din bara de jos. Imaginea recomandată are 1920×900 px și sub 400 KB (JPG, PNG sau WebP, maximum 2 MB). „Partea importantă a imaginii” spune ce rămâne vizibil pe telefon. Ordinea se schimbă trăgând de săgețile din stânga. Se acceptă între 1 și 8 imagini.
 - **Configurator de dimensiuni**: se pot schimba titlul și textul. Lista de dimensiuni se construiește singură din variantele active cu preț.
 - Poziția fiecărui bloc pe pagină se stabilește în câmpul „Poziție”; un bloc se ascunde cu „Activ”.
+
+## Setări email (SMTP)
+
+Sistem → **Setări email (SMTP)**.
+
+1. Completați gazda, portul, criptarea, utilizatorul și parola contului de email. În cPanel le găsiți la Email Accounts → Connect Devices. De obicei: gazda `mail.domeniul-dvs.md`, portul 465, SSL/TLS.
+2. Completați adresa și numele expeditorului. Folosiți o adresă a domeniului site-ului.
+3. Apăsați **Salvează setările**, apoi **Trimite email de probă**. Dacă serverul refuză, mesajul lui apare în notificare.
+
+Dacă lăsați gazda necompletată, emailurile pleacă prin serviciul de email al găzduirii. Cât timp site-ul este în staging, emailurile către clienți nu pleacă; doar proba de pe această pagină pleacă.
+
+## Asistentul de chat și cheia AI
+
+Sistem → **Asistent AI**.
+
+1. Creați un cont în Claude Console (platform.claude.com), adăugați o metodă de plată și creați o cheie API. Consumul se plătește direct către Anthropic.
+2. Lipiți cheia în câmpul „Cheie API” și salvați. Cheia nu se mai afișează după salvare.
+3. Bifați „Chat activ pe site”. Fereastra apare în colțul din dreapta jos al magazinului.
+
+„Limită de mesaje pe zi” este plafonul de cost: după atingerea lui, asistentul îndrumă vizitatorii către telefon. În josul paginii vedeți ultimele conversații și consumul din ultimele 30 de zile. Citiți-le din când în când: dacă asistentul răspunde greșit la o întrebare frecventă, completați informația în pagina de pe site din care ar trebui să o afle (Conținut → Pagini) sau în Setări comerciale.
+
+Asistentul știe: produsele, variantele și prețurile de listă, categoriile și brandurile, regulile de livrare și plată, datele firmei, paginile de informații, cum se intră în Portalul B2B și cum se cere parteneriatul. Nu știe: stocul, comenzile, facturile, prețurile și condițiile firmelor partenere.
+
+## Prospectare B2B cu AI
+
+Teren și Radar → **Radar — prospectare AI**. Trebuie activată întâi în Sistem → Asistent AI.
+
+1. Apăsați **Caută firme cu AI**.
+2. Alegeți raioanele sau bifați „Toată Republica Moldova”, apoi bifați ce firme căutați (construcții, acoperișuri, magazine și altele).
+3. Opțional, scrieți o indicație (de exemplu „doar firme cu depozit propriu”).
+4. Apăsați **Pune în coadă**. Căutările rulează pe rând, câte una la 5 minute. Toată țara pentru un sector durează aproximativ 3 ore.
+
+Rezultatele apar în **Radar — prospecți**, cu sursa „AI: căutare web” și starea „neverificat”. Pentru fiecare firmă:
+
+- **Sursa** deschide pagina din care provin datele.
+- **Verificat** se apasă după ce ați confruntat datele cu sursa.
+- **Alocă agentului** creează sarcina de vizită, ca până acum.
+- **În lista de email** adaugă firma în lista de marketing (vezi mai jos). Apare doar dacă firma are email.
+
+Căutarea nu trimite nimic firmelor găsite. AI poate greși sau poate găsi date vechi; nu contactați o firmă înainte de verificare.
+
+## Email marketing
+
+Grupul **Marketing**.
+
+**Contacte email.** Fiecare contact are un segment (retail, firme de construcții, acoperișuri, magazine și feronerii, ateliere și producători, instalații, altele), un temei și o sursă. Contactele intră în listă pe patru căi:
+
+- vizitatorul se abonează din subsolul site-ului și confirmă din email;
+- **Importă CSV** (coloane: email, nume, firma, telefon, raion), cu segmentul, temeiul și proveniența listei;
+- **Adaugă clienții din magazin**, pentru segmentul retail;
+- butonul **În lista de email** de la un prospect din Radar.
+
+Pentru cineva care nu mai vrea emailuri folosiți **Dezabonează**, nu ștergerea: adresa rămâne blocată și nu mai poate fi readăugată prin import.
+
+**Campanii email.**
+
+1. **Campanie nouă**: denumire, subiect, segmentele cărora le trimiteți și mesajul. `{{nume}}` și `{{firma}}` se înlocuiesc cu datele contactului.
+2. **Probă**: trimiteți-vă mesajul și citiți-l pe telefon și pe calculator.
+3. **Trimite**: campania pleacă în tranșe, la fiecare 5 minute, către contactele active din segmentele alese. **Pauză** oprește tranșele următoare; mesajele deja plecate nu se pot retrage.
+
+Datele firmei, motivul pentru care destinatarul primește mesajul și legătura de dezabonare se adaugă automat la sfârșit. În staging campaniile nu pot fi pornite.
+
+Înainte de prima campanie către firme care nu sunt clienții dumneavoastră, cereți unui jurist să confirme că acest tip de mesaj este permis.

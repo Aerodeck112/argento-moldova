@@ -36,12 +36,14 @@
     <div class="sug" id="sugestii" role="listbox" hidden></div>
   </form>
   <div class="acts">
+    <a class="b2b" href="{{ u('/portal/') }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Portal B2B</span></a>
     <a href="{{ u('/contul-meu/') }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>{{ auth()->check() ? 'Contul meu' : 'Intră în cont' }}</span></a>
     <a href="{{ u('/cos/') }}" aria-label="Coș, {{ $cartCount }} articole"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/></svg><span>Coș</span><span class="cnt">{{ $cartCount }}</span></a>
   </div>
 </div></header>
 <nav class="nav" aria-label="Categorii"><div class="wrap"><ul>
   @foreach($navCategories as $c)<li><a href="{{ $c->url() }}">{{ Str::ucfirst(mb_strtolower($c->name)) }}</a></li>@endforeach
+  <li><a href="{{ u('/portal/') }}">Portal B2B</a></li>
   <li><a href="{{ u('/parteneriat/') }}">Parteneriat B2B</a></li>
 </ul></div></nav>
 <div class="mega" id="mega" hidden>
@@ -85,8 +87,35 @@
     <div><h2>Catalog</h2><ul>@foreach($navCategories as $c)<li><a href="{{ $c->url() }}">{{ Str::title(mb_strtolower($c->name)) }}</a></li>@endforeach</ul></div>
     <div><h2>Informații</h2><ul>@foreach(($menu['header'] ?? collect())->concat($menu['footer'] ?? collect()) as $m)<li><a href="{{ u($m->url) }}">{{ $m->label }}</a></li>@endforeach</ul></div>
   </div>
+  <div class="wrap news">
+    <form method="post" action="{{ u('/abonare') }}" id="abonare">@csrf
+      <h2>Noutăți și oferte pe email</h2>
+      <p>Alegeți ce vi se potrivește și primiți doar ofertele pentru domeniul dumneavoastră.</p>
+      <div class="news-r">
+        <label class="sr" for="nl-email">Email</label><input id="nl-email" type="email" name="email" required maxlength="255" placeholder="adresa@exemplu.md" autocomplete="email" value="{{ old('email') }}">
+        <label class="sr" for="nl-seg">Domeniu</label><select id="nl-seg" name="segment">@foreach(\App\Models\MailContact::SEGMENTS as $k => $v)<option value="{{ $k }}" @selected(old('segment') === $k)>{{ $v }}</option>@endforeach</select>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <button class="btn btn-y" type="submit">Abonează-mă</button>
+      </div>
+      <label class="news-c"><input type="checkbox" name="acord" value="1" required> Sunt de acord să primesc emailuri comerciale de la {{ $co['name'] ?? 'Argento Metal SRL' }}. Mă pot dezabona oricând.</label>
+      @error('email')<p class="news-e" role="alert">{{ $message }}</p>@enderror @error('acord')<p class="news-e" role="alert">{{ $message }}</p>@enderror
+    </form>
+  </div>
   <div class="legal">© {{ date('Y') }} {{ $co['name'] ?? 'Argento Metal SRL' }} · Site realizat de <a href="https://vitim.ro/servicii/site-uri-web" rel="noopener" target="_blank">VITIM</a></div>
 </footer>
+@if($chatOn ?? false)
+<div class="chat" data-chat data-url="{{ u('/asistent/mesaj') }}" data-reset="{{ u('/asistent/reset') }}" data-csrf="{{ csrf_token() }}">
+  <button type="button" class="chat-b" data-chat-open aria-expanded="false" aria-controls="chat-p"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Întreabă asistentul</span></button>
+  <section class="chat-p" id="chat-p" hidden aria-label="Asistent Argento">
+    <header><strong>Asistent Argento</strong><span>răspunsuri generate de AI</span><button type="button" data-chat-new title="Conversație nouă" aria-label="Conversație nouă"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-chat-close aria-label="Închide">×</button></header>
+    <div class="chat-m" data-chat-log aria-live="polite"><div class="chat-a">Bună ziua! Vă pot ajuta să găsiți un produs, un preț sau informații despre livrare, plată și colaborarea pentru firme. Ce căutați?</div></div>
+    <div class="chat-q" data-chat-hints><button type="button">Cât costă livrarea?</button><button type="button">Caut șuruburi pentru lemn</button><button type="button">Cum devin partener B2B?</button></div>
+    <form data-chat-form><label class="sr" for="chat-i">Mesajul dumneavoastră</label><textarea id="chat-i" name="mesaj" rows="1" maxlength="1000" placeholder="Scrieți întrebarea…" required></textarea><button type="submit" aria-label="Trimite"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 20l18-8L3 4v6l11 2-11 2z"/></svg></button></form>
+    <p class="chat-n">Asistentul poate greși. Prețul și disponibilitatea finale sunt cele din confirmarea comenzii.</p>
+  </section>
+</div>
+<script src="{{ asset('js/chat.js') }}?v={{ config('argento.version') }}" defer></script>
+@endif
 <script src="{{ asset('js/shop.js') }}?v={{ config('argento.version') }}" defer></script>
 </body>
 </html>

@@ -54,7 +54,9 @@ class ProspectsResource extends Resource
             TextInput::make('locality_name')->label('Localitate')->maxLength(160),
             TextInput::make('address')->label('Adresă (sediu / punct)')->maxLength(255)->columnSpanFull(),
             TextInput::make('phone')->label('Telefon profesional')->maxLength(32),
+            TextInput::make('email')->label('Email profesional')->email()->maxLength(255),
             TextInput::make('website')->label('Site')->maxLength(255),
+            TextInput::make('source_url')->label('Pagina-sursă')->url()->maxLength(500)->columnSpanFull(),
             TextInput::make('contact_name')->label('Persoană de contact')->maxLength(255),
             TextInput::make('source')->label('Sursa datelor')->required()->maxLength(120)->default('introdus manual'),
             DatePicker::make('verified_on')->label('Verificat la sursă la data'),
@@ -73,6 +75,7 @@ class ProspectsResource extends Resource
                     ->color(fn ($state) => $state >= 70 ? 'success' : ($state >= 40 ? 'warning' : 'gray'))
                     ->tooltip(fn (Prospect $r) => collect(app(RadarService::class)->score($r)['parts'])->map(fn ($p) => "{$p['label']}: {$p['points']}/{$p['max']} ({$p['why']})")->implode(' · ')),
                 TextColumn::make('source')->label('Sursă')->description(fn (Prospect $r) => $r->verified_on ? 'verificat '.$r->verified_on->format('d.m.Y') : 'neverificat')->toggleable(),
+                TextColumn::make('email')->label('Email')->toggleable(isToggledHiddenByDefault: true)->placeholder('—'),
                 TextColumn::make('status')->label('Stare')->badge()->formatStateUsing(fn ($state) => Prospect::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => ['new' => 'gray', 'approved' => 'info', 'visited' => 'warning', 'converted' => 'success', 'rejected' => 'danger'][$state] ?? 'gray'),
                 TextColumn::make('agent.name')->label('Agent')->placeholder('nealocat'),
@@ -80,6 +83,7 @@ class ProspectsResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label('Stare')->options(Prospect::STATUSES),
                 SelectFilter::make('sector')->options(Prospect::SECTORS),
+                SelectFilter::make('source')->label('Sursă')->options(fn () => Prospect::query()->distinct()->orderBy('source')->pluck('source', 'source')->all()),
                 SelectFilter::make('district')->label('Raion')->options(array_combine(config('moldova.districts'), config('moldova.districts')))->searchable(),
                 SelectFilter::make('agent_id')->label('Agent')->options(fn () => User::query()->where('role', 'agent')->where('is_active', true)->pluck('name', 'id')),
             ])
@@ -103,6 +107,24 @@ class ProspectsResource extends Resource
                         $r->update(['status' => 'rejected', 'reject_reason' => $data['reason']]);
                         \App\Models\AgentTask::query()->where('dedup_key', 'papp:'.$r->id)->where('status', 'open')->update(['status' => 'cancelled', 'closed_at' => now()]);
                         \App\Models\AuditLog::record('radar.rejected', $r, null, ['reason' => $data['reason']]);
+                    }),
+                Action::make('source')->label('Sursa')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')->visible(fn (Prospect $r) => (bool) $r->source_url)
+                    ->url(fn (Prospect $r) => $r->source_url, true),
+                Action::make('verify')->label('Verificat')->icon('heroicon-o-check-badge')->color('success')->visible(fn (Prospect $r) => $r->verified_on === null)
+                    ->requiresConfirmation()->modalDescription('Confirmați că ați verificat datele firmei la sursă (denumire, contact, adresă).')
+                    ->action(function (Prospect $r) {
+                        $r->update(['verified_on' => now()->toDateString()]);
+                        \App\Models\AuditLog::record('radar.verified', $r);
+                    }),
+                Action::make('mail')->label('În lista de email')->icon('heroicon-o-envelope')->color('gray')
+                    ->visible(fn (Prospect $r) => $r->email && $r->status !== 'rejected' && ! \App\Models\MailContact::query()->where('email', mb_strtolower($r->email))->exists())
+                    ->modalDescription('Contactul intră în lista de email marketing, în segmentul potrivit sectorului. Nu i se trimite nimic acum; va primi doar campaniile pe care le porniți.')
+                    ->schema([Select::make('basis')->label('Temeiul contactării')->options(array_diff_key(\App\Models\MailContact::BASES, ['client' => 1]))->required()->default('public_b2b')->native(false)
+                        ->helperText('„Adresă publică de firmă” se folosește doar pentru adrese generale ale unei firme (office@, info@), nu pentru adrese personale.')])
+                    ->action(function (Prospect $r, array $data) {
+                        $res = app(\App\Services\Marketing::class)->addProspect($r, $data['basis'], auth()->id());
+                        \App\Models\AuditLog::record('marketing.prospect_added', $r, null, ['basis' => $data['basis'], 'result' => $res]);
+                        Notification::make()->title(['created' => 'Adăugat în lista de email', 'exists' => 'Adresa este deja în listă', 'unsubscribed' => 'Adresa este dezabonată și rămâne blocată', 'invalid' => 'Adresa de email nu este validă'][$res])->{$res === 'created' ? 'success' : 'warning'}()->send();
                     }),
                 EditAction::make(),
             ])

@@ -1,4 +1,4 @@
-# Stare reală la versiunea 0.3.1 (18.12.2026)
+# Stare reală la versiunea 0.4.0 (18.12.2026)
 
 ## Unde s-a testat
 
@@ -111,3 +111,37 @@ Limite reale:
 Verificat la 18.12.2026: actualizarea semnată 0.3.0 → 0.3.1 aplicată pe o instalare 0.3.0 cu baza goală și rețeaua tăiată: 9 secunde, 533 de produse, 723 de imagini valide (9 lipsă și pe situl vechi), produsul de probă 119MSTCLD160 se deschide; după comutarea pe live dispar banda de probă și `Disallow: /`.
 
 Neverificat: livrarea reală a e-mailurilor prin sendmail pe găzduirea clientului (depinde de setările SPF/DKIM ale domeniului) și aplicarea actualizării pe cPanel-ul real.
+
+## SMTP, asistent de chat, prospectare AI, email marketing, acces Portal B2B (0.4.0)
+
+Ce s-a adăugat:
+
+- **Acces Portal B2B**: buton în antet pe toate paginile, legătură în bara de categorii și o bandă pe prima pagină („Acces Portal B2B”). Un vizitator neautentificat ajunge la autentificare, apoi în portal.
+- **Setări email (SMTP)**: pagină în panou (Sistem → Setări email). Gazdă, port, criptare, utilizator, parolă, expeditor, mărimea tranșei de campanie. Parola este criptată cu cheia aplicației, nu se afișează înapoi și nu intră în jurnal. Buton „Trimite email de probă”, care arată răspunsul serverului.
+- **Asistent de chat pe site**: fereastră pe toate paginile magazinului. Răspunde prin Claude API, din date citite pe server: căutare în catalog, detalii de produs cu variante și prețuri de listă, paginile de informații, regulile de livrare și plată, datele firmei, cum se intră în Portalul B2B. Nu are unelte pentru comenzi, facturi, credit sau condiții B2B. Plafon zilnic de mesaje, limită pe minut, jurnal al conversațiilor în panou (Sistem → Asistent AI).
+- **Prospectare B2B cu AI** (Teren și Radar → Radar — prospectare AI): AI caută pe web firme dintr-un raion și un sector și le salvează în Radar. Se poate porni pentru toată țara: 36 de raioane și municipii (fără regiunea transnistreană, care se poate alege separat) × sectoarele bifate. Căutările rulează din cron, câte una la 5 minute. Serverul acceptă o firmă doar cu denumire și cu adresa paginii-sursă; refuză duplicatele (denumire în raion, telefon, adresă, IDNO). Firmele intră ca neverificate și au buton „Verificat” și „Sursa”.
+- **Email marketing pe segmente** (grupul Marketing): contacte cu segment (retail, firme de construcții, acoperișuri, magazine și feronerii, ateliere și producători, instalații, altele), temei și sursă; abonare din subsolul site-ului cu confirmare prin email; import CSV; adăugarea clienților din magazin; adăugarea unui prospect din Radar de către un om, cu temeiul ales. Campanii pe segmente, cu probă, pornire, pauză și trimitere în tranșe din cron. Fiecare email are datele firmei, motivul pentru care a fost primit și legătură de dezabonare (și antet `List-Unsubscribe`); un dezabonat nu mai poate fi readăugat prin import.
+- Reparat: limitele de cereri pe minut ale rutelor publice foloseau un singur contor pe adresă IP, așa că tastarea în căutare consuma și limita de autentificare. Fiecare rută are acum contorul ei.
+
+Verificat la 18.12.2026:
+
+- 97 de teste automate trec (10 noi). Testele noi acoperă: butonul de portal, aplicarea setărilor SMTP și criptarea parolei, abonarea cu confirmare și dezabonarea, campania care pleacă doar către contactele active din segmentele alese și deloc în staging, chatul cu unealtă executată pe server, eșecul API și plafonul zilnic, prospectarea (firmă fără sursă respinsă, duplicat respins, nimic trimis), accesul la paginile din panou.
+- În browser, la 1366 px și 390 px: prima pagină, banda de portal, formularul de abonare, fereastra de chat (deschidere, trimitere, închidere cu Esc, fără erori JavaScript, fără derulare orizontală). Un răspuns care conține HTML este afișat ca text; devin legături doar adresele interne.
+- În panou, cu utilizatorul administrator: cele cinci pagini noi se deschid; salvarea SMTP și AI; punerea în coadă a 36 de căutări pentru toată țara.
+- Cererile către Claude API ajung la serverul Anthropic din mediul de lucru: cu o cheie falsă răspunsul a fost „401 invalid x-api-key”, tratat corect (chatul afișează mesajul de rezervă cu telefonul, căutarea rămâne în coadă cu eroarea afișată).
+
+Neverificat, din lipsa datelor reale:
+
+- **Niciun răspuns real al asistentului și nicio căutare reală de prospecți.** Nu există o cheie Claude API în mediul de lucru. Răspunsurile din teste sunt simulate. Calitatea răspunsurilor, a firmelor găsite și costul pe conversație și pe căutare se pot măsura doar după ce se salvează o cheie reală.
+- **Nicio livrare reală de email prin SMTP.** Setările se aplică, dar nu a fost trimis niciun mesaj printr-un server SMTP real; proba se face din panou, pe găzduire.
+- Limita de emailuri pe oră a găzduirii nu este cunoscută; tranșa implicită este 40 la 5 minute.
+
+Limite cunoscute:
+
+- Chatul nu afișează răspunsul cuvânt cu cuvânt; răspunsul apare întreg după câteva secunde.
+- Chatul nu vede stocul și nu vede comenzile; pentru ele îndrumă către telefon sau cont.
+- Prospectarea depinde de ce este publicat pe web. Pentru raioane mici poate găsi puține firme sau niciuna. Datele pot fi vechi: de aceea intră ca neverificate.
+- Întrebările scrise în chat sunt trimise către Anthropic pentru a primi răspunsul și sunt păstrate 90 de zile în jurnalul din panou. Politica de confidențialitate a site-ului trebuie completată cu această mențiune înainte de activarea chatului.
+- Campaniile nu măsoară deschideri și clicuri. Se văd doar trimise și eșuate.
+- Adresele respinse de serverul destinatarului (bounce) nu sunt marcate automat; se dezabonează manual.
+- Temeiul „adresă publică de firmă” pentru primul contact B2B este o alegere a operatorului. Înainte de prima campanie către firme care nu sunt clienți, conformitatea cu legislația din Republica Moldova privind comunicările comerciale și datele personale trebuie confirmată de un jurist; aplicația doar înregistrează temeiul și asigură dezabonarea.

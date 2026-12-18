@@ -33,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->bindOnec();
         $this->applyLiveMode();
+        try {
+            \App\Services\MailSetup::apply();
+        } catch (\Throwable) {
+            // înainte de instalare nu există încă baza de date
+        }
         Paginator::defaultView('shop.partials.pager');
         // date comune antetului și paginilor magazinului, calculate o singură dată pe cerere
         $shared = null;
@@ -43,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
                 'cartCount' => app(CartService::class)->count(),
                 'co' => Setting::get('company', []),
                 'ship' => app(ShippingService::class)->rules(),
+                'chatOn' => \App\Services\Ai\ShopAssistant::enabled(),
             ];
             $view->with($shared);
         });

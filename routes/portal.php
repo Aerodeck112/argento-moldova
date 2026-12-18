@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('role:b2b_buyer,b2b_admin')->prefix('portal')->group(function () {
     Route::get('/', [PortalController::class, 'index']);
     Route::get('/comanda', [PortalController::class, 'orderForm']);
-    Route::post('/comanda', [PortalController::class, 'placeOrder'])->middleware('throttle:20,1');
+    Route::post('/comanda', [PortalController::class, 'placeOrder'])->middleware('throttle:20,1,p1');
     Route::get('/comenzi', [PortalController::class, 'orders']);
     Route::get('/comenzi/{order}', [PortalController::class, 'order'])->whereNumber('order');
     Route::post('/comenzi/{order}/accept-transport', [PortalController::class, 'acceptQuote'])->whereNumber('order');

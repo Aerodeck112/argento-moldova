@@ -40,6 +40,12 @@
     <a href="{{ u('/plata-si-livrare/') }}"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M4 13l3-8h18l3 8M5 13v14h22V13M13 27v-8h6v8M4 13h24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Ridicare din depozit</b>{{ $co['address'] ?? 'Chișinău' }}</span></a>
     <a href="{{ u('/parteneriat/') }}"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M3 9h26v16H3zM3 14h26M8 20h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Prețuri pentru firme</b>cont B2B cu plată la termen, după aprobare</span></a>
   </div></section>
+  <section class="wrap b2b-in" aria-label="Portal B2B">
+    <div class="b2b-box">
+      <div><span class="b2b-k">Pentru firme partenere</span><h2>Portal B2B</h2><p>Prețurile și condițiile firmei dumneavoastră, comandă rapidă după cod, istoricul comenzilor și facturile, într-un singur loc.</p></div>
+      <div class="b2b-a"><a class="btn btn-y" href="{{ u('/portal/') }}">Acces Portal B2B</a><a class="b2b-l" href="{{ u('/parteneriat/') }}">Nu aveți cont? Solicitați parteneriat</a></div>
+    </div>
+  </section>
   @elseif($b->type === 'configurator')
   <section class="cf" id="configurator" data-finder data-src="{{ url('/configurator/dimensiuni.json') }}" data-cart="{{ u('/cos/adauga') }}" data-csrf="{{ csrf_token() }}">
     <div class="wrap">

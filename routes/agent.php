@@ -12,15 +12,15 @@ Route::middleware('role:agent')->prefix('agent')->group(function () {
     Route::post('/clienti/{company}/conditii', [A::class, 'termsPropose'])->whereNumber('company');
     Route::get('/zona', [A::class, 'zone']);
     Route::get('/client-nou', [A::class, 'prospectForm']);
-    Route::post('/client-nou', [A::class, 'prospectStore'])->middleware('throttle:60,1');
+    Route::post('/client-nou', [A::class, 'prospectStore'])->middleware('throttle:60,1,a1');
     Route::get('/vizita', [A::class, 'visitForm']);
-    Route::post('/vizita', [A::class, 'visitStore'])->middleware('throttle:60,1');
+    Route::post('/vizita', [A::class, 'visitStore'])->middleware('throttle:60,1,a2');
     Route::get('/vizite', [A::class, 'visits']);
     Route::get('/vizite/{visit}', [A::class, 'visit'])->whereNumber('visit');
     Route::post('/vizite/{visit}/poze', [A::class, 'visitPhotos'])->whereNumber('visit');
     Route::get('/comanda', [A::class, 'orderForm']);
     Route::post('/comanda/articol', [A::class, 'orderItem']);
-    Route::post('/comanda', [A::class, 'orderPlace'])->middleware('throttle:30,1');
+    Route::post('/comanda', [A::class, 'orderPlace'])->middleware('throttle:30,1,a3');
     Route::get('/comenzi/{order}', [A::class, 'order'])->whereNumber('order');
     Route::get('/sarcini/{task}', [A::class, 'taskShow'])->whereNumber('task');
     Route::post('/sarcini/{task}/apel', [A::class, 'callStart'])->whereNumber('task');
