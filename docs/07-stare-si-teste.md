@@ -1,4 +1,4 @@
-# Stare reală la versiunea 0.3.0 (10.12.2026)
+# Stare reală la versiunea 0.3.1 (18.12.2026)
 
 ## Unde s-a testat
 
@@ -101,3 +101,13 @@ Limite reale:
 - „Produse noi” înseamnă ultimele produse adăugate în baza de date, nu o selecție comercială.
 - Pagina de produs, coșul și finalizarea comenzii au primit doar fontul nou de titlu; nu au fost reproiectate.
 - Unele filtre din categorii au denumiri ciudate (de exemplu „3,5×25”), pentru că așa sunt atributele în datele migrate.
+
+## Import automat al catalogului și trecerea pe live din panou (0.3.1)
+
+- La instalare sau la actualizare, dacă magazinul nu are niciun produs, catalogul se importă singur din instantaneul livrat în pachet, iar imaginile din `public/media` sunt marcate valide fără nicio descărcare. Dacă magazinul are deja produse, nu se schimbă nimic.
+- *Sistem → Stare, copii și actualizare* arată numărul de produse și de imagini valide și are butonul **Treci situl pe live** (cu confirmare) și **Revino la modul de probă**. Comutatorul are prioritate față de `ARGENTO_STAGING` din `.env`.
+- Pe live, dacă în `.env` nu sunt date SMTP, e-mailurile pleacă prin serviciul de e-mail al găzduirii (sendmail), cu expeditorul din datele firmei.
+
+Verificat la 18.12.2026: actualizarea semnată 0.3.0 → 0.3.1 aplicată pe o instalare 0.3.0 cu baza goală și rețeaua tăiată: 9 secunde, 533 de produse, 723 de imagini valide (9 lipsă și pe situl vechi), produsul de probă 119MSTCLD160 se deschide; după comutarea pe live dispar banda de probă și `Disallow: /`.
+
+Neverificat: livrarea reală a e-mailurilor prin sendmail pe găzduirea clientului (depinde de setările SPF/DKIM ale domeniului) și aplicarea actualizării pe cPanel-ul real.

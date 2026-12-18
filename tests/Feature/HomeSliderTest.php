@@ -87,4 +87,32 @@ class HomeSliderTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('id="mega"', false)->assertSee('data-mega-open', false)->assertSee('data-suggest', false);
     }
+
+    public function test_live_switch_overrides_staging_and_mail_falls_back(): void
+    {
+        config(['argento.staging' => true, 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => null, 'mail.from.address' => null, 'app.url' => 'https://www.exemplu.md']);
+        $this->get('/')->assertSee('Mediu de probă');
+        $this->get('/robots.txt')->assertSee('Disallow: /');
+
+        \App\Models\Setting::put('site_live', true);
+        $boot = new \ReflectionMethod(\App\Providers\AppServiceProvider::class, 'applyLiveMode');
+        $boot->invoke(app()->getProvider(\App\Providers\AppServiceProvider::class));
+
+        $this->assertFalse(config('argento.staging'));
+        $this->assertSame('sendmail', config('mail.default'));
+        $this->assertNotEmpty(config('mail.from.address'));
+        $this->get('/')->assertDontSee('Mediu de probă')->assertDontSee('noindex', false);
+    }
+
+    public function test_initial_setup_imports_bundled_catalog_once_without_network(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(fn () => throw new \RuntimeException('rețeaua nu trebuie folosită'));
+        $this->assertSame(0, Product::query()->count());
+        $r = app(\App\Services\InitialSetup::class)->run();
+        $this->assertTrue($r['imported']);
+        $this->assertSame(533, $r['products']);
+        $this->assertGreaterThan(700, \App\Models\Media::query()->where('status', 'ok')->count());
+        $this->assertFalse(app(\App\Services\InitialSetup::class)->run()['imported']);
+        $this->get('/produs/cleste-cu-taiere-laterala/')->assertOk()->assertSee('119MSTCLD160');
+    }
 }

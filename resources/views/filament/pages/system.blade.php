@@ -4,7 +4,8 @@
     <div class="sy">
         <div class="c"><h3>Aplicație</h3>
             Versiune <strong>{{ $version }}</strong> · PHP {{ $php }} ·
-            @if ($staging)<span class="bad">STAGING: neindexat, e-mailurile nu sunt expediate</span>@else<span class="ok">producție</span>@endif
+            @if ($staging)<span class="bad">MOD DE PROBĂ: neindexat, e-mailurile nu sunt expediate</span>@else<span class="ok">LIVE</span> · e-mail prin {{ $mailer }}, expeditor {{ $mailFrom ?: 'nesetat' }}@endif
+            <br>Catalog: <strong>{{ $products }}</strong> produse · imagini valide {{ $mediaOk }} din {{ $mediaAll }}
             <br>Cheia publică de actualizare: @if ($keySet)<span class="ok">configurată</span>@else<span class="bad">lipsește (actualizările sunt respinse)</span>@endif
             <br>Cron: {{ $cronLock ? 'o rulare este în curs' : 'nicio rulare în curs' }} · comanda cPanel (la 5 minute): <code>php {{ base_path('artisan') }} argento:cron</code>
         </div>

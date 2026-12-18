@@ -29,6 +29,7 @@ class CronCommand extends Command
             return self::SUCCESS;
         }
         try {
+            $this->task('configurare inițială', fn () => json_encode(app(\App\Services\InitialSetup::class)->run()));
             $this->task('e-mailuri', function () {
                 $n = 0;
                 foreach (OutboxEmail::query()->whereIn('status', ['queued', 'failed'])->where('attempts', '<', 5)->orderBy('id')->limit(40)->get() as $m) {

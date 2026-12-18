@@ -32,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->bindOnec();
+        $this->applyLiveMode();
         Paginator::defaultView('shop.partials.pager');
         // date comune antetului și paginilor magazinului, calculate o singură dată pe cerere
         $shared = null;
@@ -45,5 +46,28 @@ class AppServiceProvider extends ServiceProvider
             ];
             $view->with($shared);
         });
+    }
+
+    /**
+     * Trecerea pe „live” din panou (Sistem → Stare): are prioritate față de ARGENTO_STAGING din .env.
+     * Fără date SMTP în .env, e-mailurile pleacă prin serviciul de e-mail al găzduirii (sendmail).
+     */
+    private function applyLiveMode(): void
+    {
+        try {
+            if (! config('argento.staging') || Setting::get('site_live') !== true) {
+                return;
+            }
+        } catch (\Throwable) {
+            return; // înainte de instalare nu există încă baza de date
+        }
+        config(['argento.staging' => false]);
+        if (config('mail.default') === 'smtp' && ! config('mail.mailers.smtp.host')) {
+            config(['mail.default' => 'sendmail']);
+        }
+        if (! config('mail.from.address') || config('mail.from.address') === 'hello@example.com') {
+            $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost';
+            config(['mail.from.address' => Setting::get('company', [])['email'] ?? 'no-reply@'.preg_replace('/^www\./', '', $host)]);
+        }
     }
 }

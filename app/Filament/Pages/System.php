@@ -40,6 +40,8 @@ class System extends Page
 
         return [
             'version' => $u->currentVersion(), 'staging' => config('argento.staging'), 'backups' => $u->backups(),
+            'products' => \App\Models\Product::query()->count(), 'mediaOk' => \App\Models\Media::query()->where('status', 'ok')->count(), 'mediaAll' => \App\Models\Media::query()->count(),
+            'mailer' => config('mail.default'), 'mailFrom' => config('mail.from.address'),
             'keySet' => config('argento.update_public_key') !== '', 'php' => PHP_VERSION,
             'streams' => SyncState::query()->get(), 'onec' => app(\App\Domain\Onec\OnecAdapter::class)->name(),
             'onecVerified' => (bool) config('argento.onec.verified_with_real_instance'),
@@ -51,6 +53,29 @@ class System extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('golive')->label('Treci situl pe live')->icon('heroicon-o-globe-alt')->color('success')
+                ->visible(fn () => config('argento.staging'))
+                ->modalDescription('Situl devine vizibil pentru motoarele de căutare, banda roșie „Mediu de probă” dispare, iar e-mailurile către clienți încep să fie expediate. Legătura cu 1C rămâne cea configurată (simulată, până la conectarea reală).')
+                ->schema([TextInput::make('confirm')->label('Scrieți LIVE pentru confirmare')->required()->in(['LIVE'])])
+                ->action(function () {
+                    \App\Models\Setting::put('site_live', true);
+                    AuditLog::record('system.go_live');
+                    Notification::make()->title('Situl este live')->body('Reîncărcați pagina pentru starea nouă.')->success()->persistent()->send();
+                }),
+            Action::make('gostaging')->label('Revino la modul de probă')->icon('heroicon-o-eye-slash')->color('gray')
+                ->visible(fn () => ! config('argento.staging') && \App\Models\Setting::get('site_live') === true)
+                ->requiresConfirmation()->modalDescription('Situl redevine neindexat, iar e-mailurile sunt reținute.')
+                ->action(function () {
+                    \App\Models\Setting::put('site_live', false);
+                    AuditLog::record('system.back_to_staging');
+                    Notification::make()->title('Situl este din nou în modul de probă')->success()->send();
+                }),
+            Action::make('setup')->label('Importă catalogul din pachet')->icon('heroicon-o-arrow-down-tray')->color('gray')
+                ->visible(fn () => \App\Models\Product::query()->count() === 0)
+                ->action(function () {
+                    $r = app(\App\Services\InitialSetup::class)->run();
+                    Notification::make()->title($r['products'].' produse în catalog')->success()->persistent()->send();
+                }),
             Action::make('backup')->label('Copie de siguranță acum')->icon('heroicon-o-archive-box')->color('gray')
                 ->action(function () {
                     @set_time_limit(300);

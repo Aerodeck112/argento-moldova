@@ -17,7 +17,7 @@ final class MediaSync
     }
 
     /** @return array{ok: int, missing: int, invalid: int, skipped: int} */
-    public function sync(?int $limit = null, bool $force = false, ?callable $progress = null): array
+    public function sync(?int $limit = null, bool $force = false, ?callable $progress = null, bool $localOnly = false): array
     {
         $stats = ['ok' => 0, 'missing' => 0, 'invalid' => 0, 'skipped' => 0];
         $q = Media::query()->orderByRaw("status = 'ok'")->orderBy('id'); // întâi fișierele încă neverificate
@@ -27,7 +27,7 @@ final class MediaSync
         foreach ($q->cursor() as $m) {
             $changed = false;
             if ($force || $m->status !== 'ok' || ! is_file($this->root().'/'.$m->path)) {
-                $r = $this->fetch($m->source_url, $m->path, $force);
+                $r = $this->fetch($m->source_url, $m->path, $force, $localOnly);
                 $m->fill(['status' => $r['status'], 'error' => $r['error'], 'bytes' => $r['bytes'], 'sha256' => $r['sha256'], 'mime' => $r['mime'], 'width' => $r['width'], 'height' => $r['height']]);
                 $stats[$r['status']]++;
                 $changed = true;
@@ -37,7 +37,7 @@ final class MediaSync
             $rend = $m->renditions ?? [];
             foreach ($rend as $k => $info) {
                 if ($force || ($info['status'] ?? '') !== 'ok' || ! is_file($this->root().'/'.$info['path'])) {
-                    $r = $this->fetch($info['source_url'], $info['path'], $force);
+                    $r = $this->fetch($info['source_url'], $info['path'], $force, $localOnly);
                     $rend[$k] = ['source_url' => $info['source_url'], 'path' => $info['path'], 'status' => $r['status'], 'width' => $r['width'], 'height' => $r['height']];
                     $changed = true;
                 }
@@ -53,7 +53,7 @@ final class MediaSync
     }
 
     /** @return array{status: string, error: ?string, bytes: ?int, sha256: ?string, mime: ?string, width: ?int, height: ?int} */
-    private function fetch(string $url, string $relPath, bool $force = false): array
+    private function fetch(string $url, string $relPath, bool $force = false, bool $localOnly = false): array
     {
         $fail = fn (string $status, string $error) => ['status' => $status, 'error' => $error, 'bytes' => null, 'sha256' => null, 'mime' => null, 'width' => null, 'height' => null];
         if (str_contains($relPath, '..')) {
@@ -63,6 +63,9 @@ final class MediaSync
         $dest = $this->root().'/'.$relPath;
         if (! $force && is_file($dest) && ($body = file_get_contents($dest)) !== false && ($info = self::probe($body)) !== null) {
             return ['status' => 'ok', 'error' => null, 'bytes' => strlen($body), 'sha256' => hash('sha256', $body), 'mime' => $info[0], 'width' => $info[1], 'height' => $info[2]];
+        }
+        if ($localOnly) {
+            return $fail('missing', 'Fișierul nu există în copia locală.');
         }
         try {
             $resp = Http::retry(3, 1000, throw: false)->timeout(60)->withUserAgent('argento-migration')->get($url);
