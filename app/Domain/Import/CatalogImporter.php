@@ -66,6 +66,8 @@ final class CatalogImporter
         if (isset($failed)) {
             throw $failed;
         }
+        // configuratorul de dimensiuni își reface indexul din catalogul proaspăt importat
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\SizeFinder::CACHE_KEY);
 
         return $run;
     }
