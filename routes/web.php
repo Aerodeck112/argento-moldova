@@ -5,6 +5,7 @@ use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CatalogController;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\EngageController;
+use App\Http\Controllers\Shop\LocalController;
 use App\Http\Controllers\Shop\PageController;
 use App\Http\Controllers\Shop\SeoController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,12 @@ Route::post('/abonare', [EngageController::class, 'subscribe'])->middleware('thr
 Route::get('/abonare/confirmare/{token}', [EngageController::class, 'confirm'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1,w12');
 Route::get('/dezabonare/{token}', [EngageController::class, 'unsubscribeForm'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1,w13');
 Route::post('/dezabonare/{token}', [EngageController::class, 'unsubscribe'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1,w14');
+
+Route::get('/livrare-in-moldova', [LocalController::class, 'hub']);
+Route::get('/livrare/{slug}', [LocalController::class, 'show'])->where('slug', '[a-z\-]+');
+Route::get('/ru/dostavka', [LocalController::class, 'hubRu']);
+Route::get('/ru/dostavka/{slug}', [LocalController::class, 'showRu'])->where('slug', '[a-z\-]+');
+Route::get('/llms.txt', [LocalController::class, 'llms']);
 
 Route::get('/robots.txt', [SeoController::class, 'robots']);
 Route::get('/sitemap.xml', [SeoController::class, 'index']);

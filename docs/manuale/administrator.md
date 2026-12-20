@@ -96,3 +96,15 @@ Pentru cineva care nu mai vrea emailuri folosiți **Dezabonează**, nu ștergere
 Datele firmei, motivul pentru care destinatarul primește mesajul și legătura de dezabonare se adaugă automat la sfârșit. În staging campaniile nu pot fi pornite.
 
 Înainte de prima campanie către firme care nu sunt clienții dumneavoastră, cereți unui jurist să confirme că acest tip de mesaj este permis.
+
+## SEO local și AI (vizibilitate în toată Moldova)
+
+Marketing → **SEO local și AI**.
+
+1. **Verificarea site-ului.** După punerea în producție, adăugați argento.md în Google Search Console și în Bing Webmaster Tools, alegeți verificarea prin „etichetă HTML/meta”, copiați doar codul din `content="…"` și lipiți-l în câmpul potrivit. Salvați, apoi apăsați „Verifică” în Google/Bing și trimiteți harta `https://argento.md/sitemap.xml`.
+2. **Pagina unui raion.** Alegeți raionul, scrieți o notă în română și în rusă (de exemplu zilele în care ajunge mașina acolo) și salvați. Nota apare public pe pagina raionului. Scrieți numai lucruri adevărate. Dacă nu livrați într-un raion, debifați „Pagina este publicată”.
+3. **Pașii din afara site-ului** sunt enumerați pe aceeași pagină: Profil de companie Google, date identice peste tot, recenzii reale.
+
+Tarifele de pe paginile raioanelor nu se editează aici: vin din Setări → Livrare. Dacă adăugați o localitate într-o zonă cu tarif fix, pagina raionului ei afișează automat tariful.
+
+Rezultatele nu sunt imediate și nu pot fi garantate: indexarea durează de obicei câteva săptămâni.

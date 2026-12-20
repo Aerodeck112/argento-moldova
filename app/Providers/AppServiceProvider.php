@@ -48,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
                 'cartCount' => app(CartService::class)->count(),
                 'co' => Setting::get('company', []),
                 'ship' => app(ShippingService::class)->rules(),
+                'seo' => Setting::get('seo', []),
                 'chatOn' => \App\Services\Ai\ShopAssistant::enabled(),
             ];
             $view->with($shared);

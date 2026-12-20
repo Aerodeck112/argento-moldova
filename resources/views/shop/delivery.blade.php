@@ -11,6 +11,7 @@
     <tr><td><strong>Alte localități</strong></td><td>ofertă de transport</td><td>Vă comunicăm costul, iar comanda devine fermă după ce îl acceptați.</td></tr>
   </tbody></table>
   <p>Pentru comenzile {{ $cmp }} <strong>{{ Money::format($rules->freeThresholdMinor) }}</strong> (valoarea mărfii după reduceri, fără transport), livrarea este gratuită în zonele deservite de mai sus.</p>
+  <p><a href="{{ \App\Models\LocalPage::hubUrl() }}">Condițiile de livrare pentru fiecare raion al Republicii Moldova</a></p>
   <p class="mut">Costul exact apare în pagina de finalizare, înainte de trimiterea comenzii, și este salvat pe comandă.</p>
   <h2>Metode de plată</h2>
   <ul>

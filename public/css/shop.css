@@ -325,3 +325,35 @@ table.plain td,table.plain th{border-bottom:1px solid var(--line);padding:8px 6p
 @media(prefers-reduced-motion:reduce){.chat-a.is-wait::after{animation:none}}
 @media print{.chat{display:none}}
 .chat-q[hidden]{display:none}
+
+/* Pagini locale: livrare pe raioane */
+.loc{max-width:1000px}
+.loc h1{font-family:var(--disp);font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.08;margin:6px 0 10px;letter-spacing:0;text-wrap:balance}
+.loc h2{margin-top:28px}
+.loc-lang{text-align:right;margin:10px 0 0;font-size:.88rem}
+.loc-lead{font-size:1.05rem;max-width:72ch}
+.loc-box{border:2px solid var(--k);border-radius:var(--r);padding:16px 18px;margin-top:18px;background:#fff}
+.loc-box h2{margin:0 0 8px}
+.loc-box table{width:100%;border-collapse:collapse}
+.loc-box th{text-align:left;vertical-align:top;padding:9px 14px 9px 0;width:34%;font-weight:700}
+.loc-box td{padding:9px 0;vertical-align:top}
+.loc-box tr+tr th,.loc-box tr+tr td{border-top:1px solid var(--line)}
+.loc-note{background:var(--bg);border-left:4px solid var(--y);padding:10px 12px;margin:12px 0 0;white-space:pre-line}
+.loc-two{display:grid;gap:14px;margin-top:20px}
+.loc-two>div{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:#fff}
+.loc-two h2{margin:4px 0 8px;font-family:var(--disp);font-size:1.5rem;letter-spacing:0}
+.loc-two .b2b-k{color:#6b5300}
+.loc-two .loc-k{background:var(--k);color:#fff;border-color:var(--k)}
+.loc-two .loc-k h2{color:#fff}.loc-two .loc-k p{color:#d6d6d6}.loc-two .loc-k .b2b-k{color:var(--y)}
+.loc-two .b2b-l{display:inline-block;margin-top:10px}
+@media(min-width:760px){.loc-two{grid-template-columns:1fr 1fr}}
+.loc-faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.loc-faq summary{font-weight:700;cursor:pointer}
+.loc-faq p{margin:8px 0 0;max-width:75ch}
+.loc-near{display:flex;flex-wrap:wrap;gap:8px}
+.loc-near a{border:1px solid var(--k);border-radius:99px;padding:7px 14px;text-decoration:none;font-weight:600;font-size:.9rem}
+.loc-near a:hover{background:var(--y)}
+.loc-grid{list-style:none;padding:0;margin:12px 0 22px;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.loc-grid a{display:block;border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;text-decoration:none;background:#fff;height:100%}
+.loc-grid a:hover{border-color:var(--k);background:var(--y)}
+.loc-grid small{display:block;color:#555;font-size:.78rem;margin-top:2px}

@@ -14,14 +14,18 @@ class SeoController extends Controller
     {
         $lines = config('argento.staging')
             ? ['User-agent: *', 'Disallow: /']
-            : ['User-agent: *', 'Disallow: /admin/', 'Disallow: /portal/', 'Disallow: /agent/', 'Disallow: /contul-meu/', 'Disallow: /cos/', 'Disallow: /finalizare/', 'Disallow: /comanda/', 'Disallow: /cautare/', 'Disallow: /*?marca', 'Disallow: /*?a%5B', 'Disallow: /*?ordonare', '', 'Sitemap: '.u('/sitemap.xml')];
+            : ['User-agent: *', 'Disallow: /admin/', 'Disallow: /portal/', 'Disallow: /agent/', 'Disallow: /contul-meu/', 'Disallow: /cos/', 'Disallow: /finalizare/', 'Disallow: /comanda/', 'Disallow: /cautare/', 'Disallow: /*?marca', 'Disallow: /*?a%5B', 'Disallow: /*?ordonare', '',
+                // asistenții AI pot citi paginile publice, cu aceleași excepții ca motoarele de căutare
+                'User-agent: GPTBot', 'User-agent: OAI-SearchBot', 'User-agent: ChatGPT-User', 'User-agent: ClaudeBot', 'User-agent: Claude-SearchBot', 'User-agent: PerplexityBot', 'User-agent: Google-Extended',
+                'Disallow: /admin/', 'Disallow: /portal/', 'Disallow: /agent/', 'Disallow: /contul-meu/', 'Disallow: /cos/', 'Disallow: /finalizare/', 'Disallow: /comanda/', '',
+                'Sitemap: '.u('/sitemap.xml')];
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
     public function index()
     {
-        $maps = ['produse', 'categorii', 'marci', 'pagini'];
+        $maps = ['produse', 'categorii', 'marci', 'pagini', 'livrare'];
 
         return $this->xml('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.implode('', array_map(fn ($m) => '<sitemap><loc>'.e(u("/sitemap-{$m}.xml")).'</loc></sitemap>', $maps)).'</sitemapindex>');
     }
@@ -34,6 +38,8 @@ class SeoController extends Controller
             'marci' => Brand::query()->whereHas('products', fn ($q) => $q->published())->get()->map(fn ($b) => [u('/brand/'.$b->slug).'/', $b->updated_at]),
             'pagini' => collect([[u('/'), null], [u('/magazin/'), null], [u('/plata-si-livrare/'), null], [u('/parteneriat/'), null], [u('/despre-noi/'), null], [u('/contact/'), null]])
                 ->concat(Page::query()->where('is_published', true)->get()->map(fn ($p) => [u('/'.$p->slug).'/', $p->updated_at])),
+            'livrare' => collect([[\App\Models\LocalPage::hubUrl(), null], [\App\Models\LocalPage::hubUrl('ru'), null]])
+                ->concat(collect(array_keys(\App\Models\LocalPage::published()))->flatMap(fn ($s) => [[\App\Models\LocalPage::url($s), null], [\App\Models\LocalPage::url($s, 'ru'), null]])),
             default => abort(404),
         };
         $body = $urls->map(fn ($u) => '<url><loc>'.e($u[0]).'</loc>'.($u[1] ? '<lastmod>'.$u[1]->toDateString().'</lastmod>' : '').'</url>')->implode('');

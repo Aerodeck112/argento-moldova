@@ -16,6 +16,8 @@
 <meta name="theme-color" content="#121212">
 <link rel="icon" href="{{ asset('img/argento-logo.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ asset('css/shop.css') }}?v={{ config('argento.version') }}">
+@if($v = ($seo['google'] ?? null))<meta name="google-site-verification" content="{{ $v }}">@endif
+@if($v = ($seo['bing'] ?? null))<meta name="msvalidate.01" content="{{ $v }}">@endif
 @stack('head')
 </head>
 <body>
@@ -85,7 +87,7 @@
       <p>Parte din Argento Group. Prețuri în lei moldovenești (MDL).</p>
     </div>
     <div><h2>Catalog</h2><ul>@foreach($navCategories as $c)<li><a href="{{ $c->url() }}">{{ Str::title(mb_strtolower($c->name)) }}</a></li>@endforeach</ul></div>
-    <div><h2>Informații</h2><ul>@foreach(($menu['header'] ?? collect())->concat($menu['footer'] ?? collect()) as $m)<li><a href="{{ u($m->url) }}">{{ $m->label }}</a></li>@endforeach</ul></div>
+    <div><h2>Informații</h2><ul>@foreach(($menu['header'] ?? collect())->concat($menu['footer'] ?? collect()) as $m)<li><a href="{{ u($m->url) }}">{{ $m->label }}</a></li>@endforeach<li><a href="{{ \App\Models\LocalPage::hubUrl() }}">Livrare în toată Moldova</a></li><li><a href="{{ \App\Models\LocalPage::hubUrl('ru') }}" lang="ru" hreflang="ru">Доставка по Молдове</a></li></ul></div>
   </div>
   <div class="wrap news">
     <form method="post" action="{{ u('/abonare') }}" id="abonare">@csrf

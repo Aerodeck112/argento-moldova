@@ -145,3 +145,28 @@ Limite cunoscute:
 - Campaniile nu măsoară deschideri și clicuri. Se văd doar trimise și eșuate.
 - Adresele respinse de serverul destinatarului (bounce) nu sunt marcate automat; se dezabonează manual.
 - Temeiul „adresă publică de firmă” pentru primul contact B2B este o alegere a operatorului. Înainte de prima campanie către firme care nu sunt clienți, conformitatea cu legislația din Republica Moldova privind comunicările comerciale și datele personale trebuie confirmată de un jurist; aplicația doar înregistrează temeiul și asigură dezabonarea.
+
+## Vizibilitate în toată Moldova: SEO local și asistenți AI (0.5.0)
+
+Cererea a fost înțeleasă ca SEO local (să fim găsiți din orice raion) plus vizibilitate în asistenții AI (ChatGPT, Claude, Perplexity, Google AI), pentru persoane fizice și pentru firme.
+
+Construit și verificat (teste automate + browser la 1366 și 390 px):
+
+- 35 de pagini de livrare, câte una pentru municipiile Chișinău și Bălți, cele 32 de raioane și UTA Găgăuzia, fiecare în română (`/livrare/{raion}/`) și în rusă (`/ru/dostavka/{raion}/`), legate între ele prin `hreflang`.
+- Pagina centrală `/livrare-in-moldova/` și `/ru/dostavka/`, cu legătură din subsol și din pagina „Livrare și plată”.
+- Condițiile de livrare de pe fiecare pagină vin din regulile reale ale magazinului: tarif fix numai unde raionul are localități într-o zonă de livrare; în rest „ofertă de transport”. Un test verifică faptul că un raion fără zonă nu afișează niciun tarif.
+- Fiecare pagină are un bloc pentru persoane fizice și unul pentru firme (parteneriat, Portal B2B), categorii, produse, întrebări frecvente.
+- Date structurate: `FAQPage` și `Service` cu `areaServed` pe paginile locale; `areaServed: Moldova` pe prima pagină.
+- `sitemap-livrare.xml` inclus în harta site-ului; `robots.txt` numește explicit roboții asistenților AI (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended), cu aceleași zone private interzise.
+- `/llms.txt`: rezumat în text simplu pentru asistenții AI (cine suntem, livrare, contact, categorii), generat din setări.
+- Panou → Marketing → „SEO local și AI”: codurile de verificare Google Search Console și Bing, notă proprie și publicare/ascundere pe fiecare raion, lista pașilor din afara site-ului.
+
+### Limite reale
+
+- Nimeni nu poate garanta o poziție în Google sau apariția într-un răspuns AI. Paginile noi sunt indexate de obicei în câteva săptămâni, iar efectul se vede în luni.
+- În staging totul este blocat în `robots.txt`; nimic din toate acestea nu este vizibil motoarelor de căutare până la punerea în producție.
+- Nu s-a verificat nimic cu Google Search Console, Bing sau un asistent AI real: cer site-ul live și conturile firmei.
+- Profilul de companie Google (Google Maps), cel mai important factor pentru căutările „lângă mine”, se creează de către firmă; nu se poate face din aplicație.
+- Lista orașelor din fiecare raion vine din geografia generală, nu dintr-o listă de localități confirmată de Argento. Textele rusești nu au fost revăzute de un vorbitor nativ.
+- Bender și localitățile din stânga Nistrului nu au pagini: nu există o confirmare că se livrează acolo.
+- Textul paginilor este același șablon pentru toate raioanele; fără note proprii (zile de livrare, agent local), Google le poate considera prea asemănătoare și poate indexa doar o parte.

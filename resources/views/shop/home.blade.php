@@ -93,5 +93,5 @@
   <section class="wrap prose"><h2>{{ $b->title }}</h2>{!! $b->data['html'] ?? '' !!}</section>
   @endif
 @endforeach
-{{ Ui::jsonLd(array_filter(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $co['name'] ?? 'Argento Metal SRL', 'url' => u('/'), 'logo' => asset('img/argento-logo.svg'), 'telephone' => $co['phone'] ?? null, 'email' => $co['email'] ?? null, 'address' => !empty($co['address']) ? ['@type' => 'PostalAddress', 'streetAddress' => $co['address'], 'addressCountry' => 'MD'] : null])) }}
+{{ Ui::jsonLd(array_filter(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $co['name'] ?? 'Argento Metal SRL', 'url' => u('/'), 'logo' => asset('img/argento-logo.svg'), 'telephone' => $co['phone'] ?? null, 'email' => $co['email'] ?? null, 'areaServed' => ['@type' => 'Country', 'name' => 'Moldova'], 'address' => !empty($co['address']) ? ['@type' => 'PostalAddress', 'streetAddress' => $co['address'], 'addressCountry' => 'MD'] : null])) }}
 @endsection
