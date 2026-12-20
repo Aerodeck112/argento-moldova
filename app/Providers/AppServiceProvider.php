@@ -49,6 +49,8 @@ class AppServiceProvider extends ServiceProvider
                 'co' => Setting::get('company', []),
                 'ship' => app(ShippingService::class)->rules(),
                 'seo' => Setting::get('seo', []),
+                'qc' => \App\Support\Contact::channels(),
+                'qualityOn' => (bool) (Setting::get('quality', [])['published'] ?? false),
                 'chatOn' => \App\Services\Ai\ShopAssistant::enabled(),
             ];
             $view->with($shared);

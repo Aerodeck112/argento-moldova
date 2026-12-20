@@ -87,7 +87,7 @@
       <p>Parte din Argento Group. Prețuri în lei moldovenești (MDL).</p>
     </div>
     <div><h2>Catalog</h2><ul>@foreach($navCategories as $c)<li><a href="{{ $c->url() }}">{{ Str::title(mb_strtolower($c->name)) }}</a></li>@endforeach</ul></div>
-    <div><h2>Informații</h2><ul>@foreach(($menu['header'] ?? collect())->concat($menu['footer'] ?? collect()) as $m)<li><a href="{{ u($m->url) }}">{{ $m->label }}</a></li>@endforeach<li><a href="{{ \App\Models\LocalPage::hubUrl() }}">Livrare în toată Moldova</a></li><li><a href="{{ \App\Models\LocalPage::hubUrl('ru') }}" lang="ru" hreflang="ru">Доставка по Молдове</a></li></ul></div>
+    <div><h2>Informații</h2><ul>@foreach(($menu['header'] ?? collect())->concat($menu['footer'] ?? collect()) as $m)<li><a href="{{ u($m->url) }}">{{ $m->label }}</a></li>@endforeach<li><a href="{{ u('/solicita-oferta/') }}">Solicită o ofertă</a></li>@if($qualityOn ?? false)<li><a href="{{ u('/calitate/') }}">Calitatea produselor</a></li>@endif<li><a href="{{ \App\Models\LocalPage::hubUrl() }}">Livrare în toată Moldova</a></li><li><a href="{{ \App\Models\LocalPage::hubUrl('ru') }}" lang="ru" hreflang="ru">Доставка по Молдове</a></li></ul></div>
   </div>
   <div class="wrap news">
     <form method="post" action="{{ u('/abonare') }}" id="abonare">@csrf
@@ -105,8 +105,31 @@
   </div>
   <div class="legal">© {{ date('Y') }} {{ $co['name'] ?? 'Argento Metal SRL' }} · Site realizat de <a href="https://vitim.ro/servicii/site-uri-web" rel="noopener" target="_blank">VITIM</a></div>
 </footer>
+@if(($qc['on'] ?? false) && !request()->is('solicita-oferta*', 'finalizare*', 'cos*'))
+<div class="qc" data-qc>
+  <button type="button" class="qc-b" data-qc-open aria-label="Contact rapid" aria-expanded="false" aria-controls="qc-p"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Contact rapid</span></button>
+  <section class="qc-p" id="qc-p" hidden aria-label="Contact rapid">
+    <header><strong data-qc-title>Contact rapid</strong><button type="button" data-qc-back hidden aria-label="Înapoi la canale">‹</button><button type="button" data-qc-close aria-label="Închide">×</button></header>
+    <div class="qc-l" data-qc-list>
+      <button type="button" class="qc-i qc-of" data-qc-offer><span class="qc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Solicită o ofertă</b><small>Scrieți produsele și cantitățile, vă sunăm înapoi</small></span></button>
+      @if($qc['whatsapp'])<a class="qc-i qc-wa" href="{{ $qc['whatsapp'] }}" target="_blank" rel="noopener"><span class="qc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.6.7.7-2.5-.3-.4A8 8 0 0 1 12 4zm-3 4c-.3 0-.6.1-.8.4-.3.3-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.200 5 4.400 2.500 1 3 .800 3.500.700.600-.1 1.700-.7 2-1.400.200-.7.200-1.200.100-1.400l-.5-.3-1.800-.9c-.2-.1-.5-.1-.7.1l-.7.9c-.1.2-.3.2-.5.1-1.200-.5-2.300-1.400-3.100-2.800-.1-.2 0-.4.1-.5l.5-.6.2-.5-.8-2c-.2-.4-.4-.4-.6-.4z"/></svg></span><span><b>WhatsApp</b><small>{{ $qc['phoneLabel'] ? 'Scrieți-ne direct' : 'Scrieți-ne' }}</small></span></a>@endif
+      @if($chatOn ?? false)<button type="button" class="qc-i" data-qc-chat><span class="qc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l1.800 4.700L18.500 9.500l-4.700 1.800L12 16l-1.800-4.700L5.500 9.500l4.700-1.800z M18 15l.8 2.200L21 18l-2.200.8L18 21l-.8-2.200L15 18l2.200-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Întreabă asistentul</b><small>Răspuns imediat, generat de AI</small></span></button>@endif
+      @if($qc['phone'])<a class="qc-i" href="tel:{{ $qc['phone'] }}"><span class="qc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Sună-ne</b><small>{{ $qc['phoneLabel'] }}</small></span></a>@endif
+      @if($qc['facebook'])<a class="qc-i" href="{{ $qc['facebook'] }}" target="_blank" rel="noopener"><span class="qc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.500 21v-7.500H16l.5-3h-3V8.600c0-.9.3-1.600 1.600-1.600h1.500V4.300C16.300 4.200 15.400 4 14.300 4 12 4 10.500 5.400 10.500 8v2.500H8v3h2.500V21z"/></svg></span><span><b>Facebook</b><small>Argento Moldova</small></span></a>@endif
+      @if($qc['instagram'])<a class="qc-i" href="{{ $qc['instagram'] }}" target="_blank" rel="noopener"><span class="qc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.600" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.800" cy="7.200" r="1.200" fill="currentColor"/></svg></span><span><b>Instagram</b><small>Argento Moldova</small></span></a>@endif
+    </div>
+    <form class="qc-f of" data-qc-form hidden method="post" action="{{ u('/solicita-oferta') }}" novalidate>@csrf
+      @include('shop.partials.offer-fields', ['p' => 'qcf', 'product' => (isset($product) && $product instanceof \App\Models\Product) ? $product : null])
+      <p class="of-e" data-qc-err hidden role="alert"></p>
+      <button class="btn btn-y" type="submit">Trimite cererea</button>
+    </form>
+    <div class="qc-ok" data-qc-ok hidden role="status"><strong>Am primit cererea <span data-qc-ref></span>.</strong><p>Un coleg vă sună la numărul lăsat, în programul de lucru.</p></div>
+  </section>
+</div>
+<script src="{{ asset('js/contact.js') }}?v={{ config('argento.version') }}" defer></script>
+@endif
 @if($chatOn ?? false)
-<div class="chat" data-chat data-url="{{ u('/asistent/mesaj') }}" data-reset="{{ u('/asistent/reset') }}" data-csrf="{{ csrf_token() }}">
+<div class="chat{{ (($qc['on'] ?? false) && !request()->is('solicita-oferta*', 'finalizare*', 'cos*')) ? ' has-dock' : '' }}" data-chat data-url="{{ u('/asistent/mesaj') }}" data-reset="{{ u('/asistent/reset') }}" data-csrf="{{ csrf_token() }}">
   <button type="button" class="chat-b" data-chat-open aria-expanded="false" aria-controls="chat-p"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Întreabă asistentul</span></button>
   <section class="chat-p" id="chat-p" hidden aria-label="Asistent Argento">
     <header><strong>Asistent Argento</strong><span>răspunsuri generate de AI</span><button type="button" data-chat-new title="Conversație nouă" aria-label="Conversație nouă"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-chat-close aria-label="Închide">×</button></header>

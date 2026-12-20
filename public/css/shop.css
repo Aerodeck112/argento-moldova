@@ -357,3 +357,78 @@ table.plain td,table.plain th{border-bottom:1px solid var(--line);padding:8px 6p
 .loc-grid a{display:block;border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;text-decoration:none;background:#fff;height:100%}
 .loc-grid a:hover{border-color:var(--k);background:var(--y)}
 .loc-grid small{display:block;color:#555;font-size:.78rem;margin-top:2px}
+
+/* Contact rapid și cererea de ofertă */
+.qc{position:fixed;right:14px;bottom:14px;z-index:59}
+.qc-b{display:flex;align-items:center;gap:8px;background:var(--y);color:var(--k);border:2px solid var(--k);border-radius:99px;padding:10px 16px;font:700 .95rem/1 inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:48px}
+.qc-b:hover{background:var(--k);color:var(--y)}
+.qc.is-open .qc-b{display:none}
+.chat.has-dock .chat-b{display:none}
+.qc-p{width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 28px);background:#fff;border:2px solid var(--k);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.qc-p[hidden],.qc-l[hidden],.qc-f[hidden],.qc-ok[hidden]{display:none}
+.qc-p header{background:var(--k);color:#fff;display:flex;align-items:center;gap:4px;padding:8px 8px 8px 14px}
+.qc-p header strong{font:700 1.2rem/1 var(--disp);margin-right:auto}
+.qc-p header button{background:none;border:0;color:#fff;cursor:pointer;width:40px;height:40px;border-radius:6px;font-size:1.6rem;line-height:1}
+.qc-p header button:hover{background:#333;color:var(--y)}
+.qc-p header button[hidden]{display:none}
+.qc-l{display:flex;flex-direction:column;overflow-y:auto}
+.qc-i{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--k);text-decoration:none;text-align:left;font:inherit;cursor:pointer;min-height:58px}
+.qc-i:last-child{border-bottom:0}
+.qc-i:hover,.qc-i:focus-visible{background:var(--bg)}
+.qc-i b{display:block;font-size:.98rem}
+.qc-i small{display:block;color:#555;font-size:.8rem;line-height:1.3}
+.qc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#fff}
+.qc-of{background:#fff8d6}.qc-of .qc-ic{background:var(--y);color:var(--k)}
+.qc-wa .qc-ic{background:#128c4a}
+.qc-f{padding:12px 14px 14px;overflow-y:auto}
+.qc-ok{padding:18px 14px}
+.qc-ok p{margin:6px 0 0}
+.of{display:grid;gap:8px}
+.of label{font-weight:600;font-size:.88rem}
+.of input:not([type=radio]):not([type=checkbox]),.of textarea{width:100%;border:1px solid #888;border-radius:6px;padding:10px;font:inherit;font-size:1rem;background:#fff}
+.of textarea{resize:vertical;min-height:76px}
+.of-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.of-t{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.of-t legend{font-weight:600;font-size:.88rem;padding:0;margin-bottom:4px}
+.of-t label{font-weight:400;font-size:.92rem;display:flex;align-items:center;gap:6px;min-height:32px}
+.of-k{display:flex;gap:8px;align-items:flex-start;font-weight:400!important;font-size:.8rem!important;line-height:1.35}
+.of-k input{margin-top:2px;flex:none;width:18px;height:18px}
+.of-e{color:#b00020;font-size:.85rem;margin:0;font-weight:600}
+.of-e[hidden]{display:none}
+.of-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.of-pg{max-width:640px}
+.of-pg h1{font-family:var(--disp);font-size:clamp(1.9rem,4.4vw,2.6rem);margin:14px 0 8px;letter-spacing:0}
+.of-lead{max-width:60ch}
+.of-ok{border:2px solid var(--k);border-left:8px solid var(--y);border-radius:var(--r);padding:16px 18px;background:#fff}
+@media(max-width:480px){.qc-b span{display:none}.qc-b{padding:0;width:54px;height:54px;justify-content:center}}
+@media print{.qc{display:none}}
+
+/* Pagina „Calitate” */
+.ql-h{background:var(--k);color:#fff;padding:34px 0 30px;border-bottom:6px solid var(--y)}
+.ql-h h1{font-family:var(--disp);font-size:clamp(2.1rem,5.5vw,3.6rem);line-height:1.02;margin:8px 0 12px;letter-spacing:0;max-width:18ch;text-wrap:balance}
+.ql-h p{max-width:62ch;color:#e2e2e2;font-size:1.05rem}
+.ql-h .b2b-k{color:var(--y)}
+.ql-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+.ql-l{color:#fff;font-weight:600}
+.ql{max-width:1000px}
+.ql>h2{margin-top:34px;font-family:var(--disp);font-size:1.7rem;letter-spacing:0}
+.ql-g{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.ql-g article{background:#fff;border:1px solid var(--line);border-top:4px solid var(--y);border-radius:var(--r);padding:16px}
+.ql-g h2{font-family:var(--disp);font-size:1.35rem;margin:4px 0 6px;letter-spacing:0}
+.ql-g p{margin:0;font-size:.95rem}
+.ql-n{font:700 .8rem/1 var(--mono,monospace);color:#6b5300}
+.ql-t{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--k)}
+.ql-t th{text-align:left;width:40%;padding:11px 14px;background:var(--bg)}
+.ql-t td{padding:11px 14px;font-weight:600}
+.ql-t tr+tr th,.ql-t tr+tr td{border-top:1px solid var(--line)}
+.ql-lead{max-width:68ch}
+.ql-c{padding-left:22px;display:grid;gap:10px;max-width:75ch}
+.ql-b{margin-top:30px;background:#fff8d6;border:2px solid var(--k);border-radius:var(--r);padding:18px;display:grid;gap:10px}
+.ql-b h2{margin:0 0 4px;font-family:var(--disp);font-size:1.5rem;letter-spacing:0}
+.ql-b p{margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.ql-b div p{display:block}
+.usual{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.usual a{display:block;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:#fff;text-decoration:none}
+.usual a:hover{border-color:var(--k)}
+.usual span,.usual small{display:block;font-size:.8rem;color:#555;margin-top:2px}
+.of-link{display:inline-block;margin-top:10px;font-weight:600}

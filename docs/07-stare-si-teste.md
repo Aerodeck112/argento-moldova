@@ -170,3 +170,25 @@ Construit și verificat (teste automate + browser la 1366 și 390 px):
 - Lista orașelor din fiecare raion vine din geografia generală, nu dintr-o listă de localități confirmată de Argento. Textele rusești nu au fost revăzute de un vorbitor nativ.
 - Bender și localitățile din stânga Nistrului nu au pagini: nu există o confirmare că se livrează acolo.
 - Textul paginilor este același șablon pentru toate raioanele; fără note proprii (zile de livrare, agent local), Google le poate considera prea asemănătoare și poate indexa doar o parte.
+
+## Contact rapid, cereri de ofertă, pagina „Calitate”, tablou de vânzări (0.6.0)
+
+Construit și verificat (teste automate + browser la 1366 și 390 px):
+
+- **Contact rapid**: buton fix în colțul paginii, cu „Solicită o ofertă”, WhatsApp (+373 61206767), telefon și, când sunt setate, Facebook, Instagram și asistentul de chat. Un canal fără adresă confirmată nu apare.
+- **Solicită o ofertă**: formular scurt (produse și cantități, nume, telefon; opțional firmă și email), din buton, din pagina `/solicita-oferta/` și din pagina fiecărui produs. Tip „ofertă de preț” sau „mostre pentru firmă”. Cererile ajung în Panou → Comenzi → Cereri de ofertă, cu stare, responsabil și notă; echipa primește email (în staging emailul este doar înregistrat).
+- **Pagina „Calitate”** (`/calitate/`): argumentele firmei plus un ghid „cum verificați singuri un conector”. Este ciornă, vizibilă doar administratorului, și nu poate fi publicată cât timp mai conține texte marcate „[de completat”.
+- **Tablou de vânzări** (Panou → Comenzi): vânzări și comenzi pe 7/30/90/365 de zile, comparație cu perioada anterioară, firme față de persoane fizice, pe raioane, pe agent (firme, vizite, comenzi luate, vânzări), cele mai vândute produse și firmele aprobate care nu au mai comandat de peste 30 de zile.
+- **Portal B2B**: „Comandați de obicei” (produsele comandate cel mai des de firma respectivă) și un anunț când a trecut intervalul obișnuit dintre comenzi.
+
+### Limite reale
+
+- **Facebook și Instagram nu apar încă**: nu am adresele exacte ale paginilor „Argento Moldova” și nu le-am ghicit. Se lipesc în Panou → Marketing → Contact rapid.
+- **Pagina „Calitate” nu este publică.** Grosimea tablei, tipul zincării, gamele fabricate în România și denumirea certificatului trebuie completate de firmă. „EUR.1” este un certificat vamal de origine, nu unul de calitate: îl puteți invoca pentru origine, dar pentru calitate trebuie numit documentul corect (de exemplu declarația de performanță).
+- Pagina nu compară cu un concurent numit. Reclama comparativă trebuie să poată fi dovedită; de aceea pagina arată clientului ce să măsoare singur.
+- **Marja pe produs lipsește** din tablou: aplicația nu are prețuri de achiziție (pot veni din 1C).
+- **Nu se trimit emailuri automate de reamintire** către firme; lista „nu au mai comandat” este pentru agent și patron, iar anunțul apare doar în portal.
+- **Programul de fidelitate cu reduceri la volum nu este pornit**: pragurile 20.000 / 50.000 / 100.000 MDL există, dar procentele sunt o decizie comercială încă nedată.
+- Campaniile de email despre calitate nu sunt scrise: au nevoie de fotografii reale și de datele confirmate de mai sus.
+- Legătura dintre butonul de contact și asistentul de chat nu a fost probată în browser, pentru că asistentul cere o cheie AI reală. WhatsApp a fost verificat doar ca legătură corectă, nu printr-un mesaj real.
+- Cifrele din tablou vin din comenzile plasate pe site, în portal și de agent. Vânzările făcute numai în 1C nu apar.

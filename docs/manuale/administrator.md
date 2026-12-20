@@ -108,3 +108,17 @@ Marketing → **SEO local și AI**.
 Tarifele de pe paginile raioanelor nu se editează aici: vin din Setări → Livrare. Dacă adăugați o localitate într-o zonă cu tarif fix, pagina raionului ei afișează automat tariful.
 
 Rezultatele nu sunt imediate și nu pot fi garantate: indexarea durează de obicei câteva săptămâni.
+
+## Contact rapid și cereri de ofertă
+
+**Marketing → Contact rapid**: numărul de WhatsApp și adresele paginilor de Facebook și Instagram. Lipiți adresa completă (începe cu `https://www.facebook.com/…`, respectiv `https://www.instagram.com/…`). Un câmp gol înseamnă că acel buton nu apare. Telefonul vine din Setări → Firmă.
+
+**Comenzi → Cereri de ofertă**: fiecare cerere trimisă de pe site. Apăsați „Sună” ca să apelați clientul, apoi „Actualizează” ca să treceți starea (Nouă → În lucru → Rezolvată), cine se ocupă și ce s-a discutat. Numărul din meniu arată câte cereri noi așteaptă.
+
+## Pagina „Calitate”
+
+**Conținut → Pagina „Calitate”**. Înlocuiți fiecare text marcat „[de completat …]” cu informația reală, completați tabelul „Date despre produse”, apoi bifați „Pagina este publică”. Cât timp rămâne un marcaj „[de completat”, pagina se salvează doar ca ciornă. Scrieți cifre măsurate și denumirea exactă a documentelor; nu numiți alte firme.
+
+## Tabloul de vânzări
+
+**Comenzi → Tablou de vânzări**. Alegeți perioada sus. „Vânzări” înseamnă valoarea mărfii, fără transport și fără comenzile anulate sau refuzate. Lista „Firme care nu au mai comandat” este lista de sunat a săptămânii: sunt firme aprobate, ordonate după cât au cumpărat până acum.

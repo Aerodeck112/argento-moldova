@@ -69,6 +69,7 @@
         </form>
       @endif
 
+      <p><a class="of-link" href="{{ u('/solicita-oferta/') }}?produs={{ $product->slug }}" data-offer-open>Cantitate mare sau comandă pentru firmă? Solicită o ofertă</a></p>
       <p class="mut" style="font-size:.9rem">Livrare {{ Money::format(collect($ship->zones)->min('fee_minor') ?? 0) }} în Chișinău, gratuit peste {{ Money::format($ship->freeThresholdMinor) }} în zonele deservite, sau ridicare din depozit. <a href="{{ u('/plata-si-livrare/') }}">Detalii livrare și plată</a></p>
     </div>
   </div>

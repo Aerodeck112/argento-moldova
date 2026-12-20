@@ -36,7 +36,8 @@ class SeoController extends Controller
             'produse' => Product::query()->published()->orderBy('id')->get(['slug', 'updated_at'])->map(fn ($p) => [$p->url(), $p->updated_at]),
             'categorii' => Category::query()->where('is_active', true)->whereHas('products', fn ($q) => $q->published())->orWhere(fn ($q) => $q->where('is_active', true)->whereHas('children'))->get()->map(fn ($c) => [$c->url(), $c->updated_at]),
             'marci' => Brand::query()->whereHas('products', fn ($q) => $q->published())->get()->map(fn ($b) => [u('/brand/'.$b->slug).'/', $b->updated_at]),
-            'pagini' => collect([[u('/'), null], [u('/magazin/'), null], [u('/plata-si-livrare/'), null], [u('/parteneriat/'), null], [u('/despre-noi/'), null], [u('/contact/'), null]])
+            'pagini' => collect([[u('/'), null], [u('/magazin/'), null], [u('/plata-si-livrare/'), null], [u('/parteneriat/'), null], [u('/despre-noi/'), null], [u('/contact/'), null], [u('/solicita-oferta/'), null]])
+                ->concat((\App\Models\Setting::get('quality', [])['published'] ?? false) ? [[u('/calitate/'), null]] : [])
                 ->concat(Page::query()->where('is_published', true)->get()->map(fn ($p) => [u('/'.$p->slug).'/', $p->updated_at])),
             'livrare' => collect([[\App\Models\LocalPage::hubUrl(), null], [\App\Models\LocalPage::hubUrl('ru'), null]])
                 ->concat(collect(array_keys(\App\Models\LocalPage::published()))->flatMap(fn ($s) => [[\App\Models\LocalPage::url($s), null], [\App\Models\LocalPage::url($s, 'ru'), null]])),

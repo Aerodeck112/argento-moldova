@@ -74,11 +74,22 @@ class LocalController extends Controller
         $l[] = '- Pagini pe raioane: '.LocalPage::hubUrl();
         array_push($l, '', '## Pagini principale',
             '- [Catalog]('.u('/magazin/').')', '- [Livrare și plată]('.u('/plata-si-livrare/').')', '- [Livrare în toată Moldova]('.LocalPage::hubUrl().')',
-            '- [Parteneriat pentru firme (B2B)]('.u('/parteneriat/').'): prețuri pentru firme și plată la termen, după aprobare', '- [Contact]('.u('/contact/').')', '', '## Categorii');
+            '- [Parteneriat pentru firme (B2B)]('.u('/parteneriat/').'): prețuri pentru firme și plată la termen, după aprobare', '- [Solicită o ofertă]('.u('/solicita-oferta/').'): cerere rapidă de preț sau de mostre', '- [Contact]('.u('/contact/').')', '', '## Categorii');
         foreach (Category::query()->whereNull('parent_id')->where('is_active', true)->orderBy('position')->orderBy('name')->get() as $c) {
             $l[] = '- ['.$c->name.']('.$c->url().')';
         }
 
         return response(implode("\n", $l)."\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    /** Pagina „Calitate”: publică doar după confirmarea administratorului; până atunci o vede numai el, ca ciornă. */
+    public function quality()
+    {
+        $d = \App\Support\Quality::data();
+        $admin = auth()->user()?->role === 'admin';
+        abort_unless($d['published'] || $admin, 404);
+
+        return view('shop.quality', ['d' => $d, 'draft' => ! $d['published'],
+            'categories' => Category::query()->whereNull('parent_id')->where('is_active', true)->orderBy('position')->orderBy('name')->limit(8)->get()]);
     }
 }

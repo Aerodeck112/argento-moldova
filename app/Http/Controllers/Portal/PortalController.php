@@ -27,6 +27,29 @@ class PortalController extends Controller
         return Order::query()->where('company_id', $u->company_id)->whereIn('outlet_id', $u->allowedOutletIds() ?: [0]);
     }
 
+    /** Produsele pe care firma le comandă cel mai des: doar din comenzile pe care utilizatorul are voie să le vadă. */
+    private function usual(User $u)
+    {
+        $rows = \App\Models\OrderItem::query()->whereIn('order_id', $this->ordersFor($u)->whereNotIn('status', ['cancelled', 'rejected'])->select('id'))->whereNotNull('variant_id')
+            ->selectRaw('variant_id, COUNT(DISTINCT order_id) n, MAX(created_at) last_at')->groupBy('variant_id')->orderByDesc('n')->orderByDesc('last_at')->limit(8)->get();
+        $variants = \App\Models\Variant::query()->whereIn('id', $rows->pluck('variant_id'))->where('is_active', true)->with('product:id,name,slug,status')->get()->keyBy('id');
+
+        return $rows->map(fn ($r) => ($v = $variants[$r->variant_id] ?? null) && $v->product?->status === 'published' ? ['variant' => $v, 'n' => (int) $r->n, 'last' => \Illuminate\Support\Carbon::parse($r->last_at)] : null)->filter()->values();
+    }
+
+    /** Ritmul de comandă: la câte zile comandă firma, în medie, și câte au trecut de la ultima comandă. */
+    private function rhythm(User $u): ?array
+    {
+        $dates = $this->ordersFor($u)->whereNotIn('status', ['cancelled', 'rejected'])->orderBy('id')->get(['placed_at', 'created_at'])->map(fn ($o) => $o->placed_at ?? $o->created_at);
+        if ($dates->count() < 3) {
+            return null;
+        }
+        $avg = (int) round($dates->first()->diffInDays($dates->last()) / ($dates->count() - 1));
+        $since = (int) $dates->last()->diffInDays(now());
+
+        return $avg >= 3 ? ['avg' => $avg, 'since' => $since, 'due' => $since >= $avg] : null;
+    }
+
     private function invoicesFor(User $u)
     {
         $q = Invoice::query()->where('company_id', $u->company_id);
@@ -58,6 +81,8 @@ class PortalController extends Controller
             'nextDue' => (clone $open)->whereNotNull('due_on')->orderBy('due_on')->first(),
             'syncedAt' => $this->invoicesFor($u)->max('synced_at'),
             'pendingTerms' => $company->terms()->where('status', 'pending')->exists(),
+            'usual' => $this->usual($u),
+            'rhythm' => $this->rhythm($u),
         ]);
     }
 

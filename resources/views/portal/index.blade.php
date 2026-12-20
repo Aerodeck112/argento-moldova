@@ -26,6 +26,12 @@
       <a class="btn btn-s" href="{{ u('/portal/facturi/') }}">Toate facturile</a>
     </fieldset>
   </div>
+  @if($rhythm && $rhythm['due'])<p class="note">De obicei comandați cam la {{ $rhythm['avg'] }} zile. De la ultima comandă au trecut {{ $rhythm['since'] }} zile. <a href="{{ u('/portal/comenzi/') }}">Repetați o comandă anterioară</a></p>@endif
+  @if($usual->isNotEmpty())
+  <section><h2>Comandați de obicei</h2>
+    <div class="usual">@foreach($usual as $x)<a href="{{ $x['variant']->product->url() }}#sku-{{ $x['variant']->sku }}"><b>{{ $x['variant']->product->name }}</b><span class="mono">{{ $x['variant']->sku }}{{ $x['variant']->label ? ' · '.$x['variant']->label : '' }}</span><small>în {{ $x['n'] }} {{ $x['n'] === 1 ? 'comandă' : 'comenzi' }} · ultima dată {{ $x['last']->timezone('Europe/Chisinau')->format('d.m.Y') }}</small></a>@endforeach</div>
+  </section>
+  @endif
   <section><h2>Comenzi recente</h2>
     @include('portal._orders', ['orders' => $orders])
     <p style="margin-top:12px"><a class="btn" href="{{ u('/magazin/') }}">Comandă din catalog</a></p>

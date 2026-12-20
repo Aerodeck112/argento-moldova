@@ -50,6 +50,9 @@ Route::middleware('auth')->group(function () {
 
 Route::post('/asistent/mesaj', [EngageController::class, 'chat'])->middleware('throttle:12,1,w9');
 Route::post('/asistent/reset', [EngageController::class, 'chatReset'])->middleware('throttle:12,1,w10');
+Route::get('/solicita-oferta', [EngageController::class, 'offerForm']);
+Route::post('/solicita-oferta', [EngageController::class, 'offerSubmit'])->middleware('throttle:6,1,w15');
+Route::get('/calitate', [\App\Http\Controllers\Shop\LocalController::class, 'quality']);
 Route::post('/abonare', [EngageController::class, 'subscribe'])->middleware('throttle:5,1,w11');
 Route::get('/abonare/confirmare/{token}', [EngageController::class, 'confirm'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1,w12');
 Route::get('/dezabonare/{token}', [EngageController::class, 'unsubscribeForm'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1,w13');
