@@ -192,3 +192,9 @@ Construit și verificat (teste automate + browser la 1366 și 390 px):
 - Campaniile de email despre calitate nu sunt scrise: au nevoie de fotografii reale și de datele confirmate de mai sus.
 - Legătura dintre butonul de contact și asistentul de chat nu a fost probată în browser, pentru că asistentul cere o cheie AI reală. WhatsApp a fost verificat doar ca legătură corectă, nu printr-un mesaj real.
 - Cifrele din tablou vin din comenzile plasate pe site, în portal și de agent. Vânzările făcute numai în 1C nu apar.
+
+## Starea cron-ului în panou (0.6.1)
+
+Panou → Sistem arată acum când a rulat ultima dată cron-ul, de unde (cPanel sau buton), câte sarcini și ce erori au fost, plus comanda completă pentru cPanel, cu calea către PHP și cu jurnal în `storage/logs/cron.log`. Butonul „Rulează sarcinile acum” execută o dată aceleași sarcini. Înainte, panoul afișa doar „nicio rulare în curs”, din care nu se putea ști dacă sarcina din cPanel pornește.
+
+Limită: calea către PHP din comanda afișată este cea a PHP-ului care servește site-ul; pe unele găzduiri varianta pentru linia de comandă are altă cale. Nu a fost verificat pe serverul real.

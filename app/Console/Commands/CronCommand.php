@@ -20,8 +20,12 @@ class CronCommand extends Command
 
     protected $description = 'Rulează sarcinile periodice (e-mailuri, schimb 1C) fără suprapunere';
 
+    private array $log = [];
+
     public function handle(): int
     {
+        $this->log = [];
+        $started = microtime(true);
         $lock = Cache::lock('argento:cron', 600);
         if (! $lock->get()) {
             $this->line('O rulare anterioară este încă activă; ies.');
@@ -53,6 +57,13 @@ class CronCommand extends Command
             $this->task('agenți: poze mașină', fn () => json_encode(app(\App\Services\FieldRules::class)->carPhotos()));
         } finally {
             $lock->release();
+            // urma ultimei rulări, afișată în Panou → Sistem: fără ea nu se poate ști dacă sarcina din cPanel chiar pornește
+            try {
+                \App\Models\Setting::put('cron_last', ['at' => now()->toIso8601String(), 'seconds' => round(microtime(true) - $started, 1), 'php' => PHP_VERSION,
+                    'via' => PHP_SAPI === 'cli' ? 'linie de comandă (cron)' : 'buton din panou', 'errors' => array_values(array_filter($this->log, fn ($l) => $l['error'])), 'tasks' => count($this->log)]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return self::SUCCESS;
@@ -69,9 +80,11 @@ class CronCommand extends Command
     {
         try {
             $this->line($name.': '.$run());
+            $this->log[] = ['name' => $name, 'error' => null];
         } catch (\Throwable $e) {
             report($e);
             $this->error($name.': '.$e->getMessage());
+            $this->log[] = ['name' => $name, 'error' => mb_substr($e->getMessage(), 0, 300)];
         }
     }
 }

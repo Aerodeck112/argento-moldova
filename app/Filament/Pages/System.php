@@ -46,6 +46,7 @@ class System extends Page
             'streams' => SyncState::query()->get(), 'onec' => app(\App\Domain\Onec\OnecAdapter::class)->name(),
             'onecVerified' => (bool) config('argento.onec.verified_with_real_instance'),
             'exchangeOpen' => ExchangeLog::query()->whereIn('status', ['failed', 'mapping_error'])->latest('id')->limit(10)->get(),
+            'cronLast' => \App\Models\Setting::get('cron_last'),
             'cronLock' => \Illuminate\Support\Facades\DB::table('cache_locks')->where('key', 'like', '%argento:cron')->exists(),
         ];
     }
@@ -53,6 +54,15 @@ class System extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('cronnow')->label('Rulează sarcinile acum')->icon('heroicon-o-play')->color('gray')
+                ->requiresConfirmation()->modalDescription('Rulează o dată aceleași sarcini ca cron-ul (emailuri, campanii, schimb 1C). Folosiți butonul ca să verificați că aplicația le poate executa; el nu înlocuiește sarcina din cPanel.')
+                ->action(function () {
+                    @set_time_limit(300);
+                    \Illuminate\Support\Facades\Artisan::call('argento:cron');
+                    $out = trim(\Illuminate\Support\Facades\Artisan::output());
+                    AuditLog::record('system.cron_manual');
+                    Notification::make()->title('Sarcinile au rulat')->body(\Illuminate\Support\Str::limit($out, 900))->success()->persistent()->send();
+                }),
             Action::make('golive')->label('Treci situl pe live')->icon('heroicon-o-globe-alt')->color('success')
                 ->visible(fn () => config('argento.staging'))
                 ->modalDescription('Situl devine vizibil pentru motoarele de căutare, banda roșie „Mediu de probă” dispare, iar e-mailurile către clienți încep să fie expediate. Legătura cu 1C rămâne cea configurată (simulată, până la conectarea reală).')

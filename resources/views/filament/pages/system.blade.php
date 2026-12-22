@@ -7,7 +7,25 @@
             @if ($staging)<span class="bad">MOD DE PROBĂ: neindexat, e-mailurile nu sunt expediate</span>@else<span class="ok">LIVE</span> · e-mail prin {{ $mailer }}, expeditor {{ $mailFrom ?: 'nesetat' }}@endif
             <br>Catalog: <strong>{{ $products }}</strong> produse · imagini valide {{ $mediaOk }} din {{ $mediaAll }}
             <br>Cheia publică de actualizare: @if ($keySet)<span class="ok">configurată</span>@else<span class="bad">lipsește (actualizările sunt respinse)</span>@endif
-            <br>Cron: {{ $cronLock ? 'o rulare este în curs' : 'nicio rulare în curs' }} · comanda cPanel (la 5 minute): <code>php {{ base_path('artisan') }} argento:cron</code>
+            @php
+                $cAt = !empty($cronLast['at']) ? \Illuminate\Support\Carbon::parse($cronLast['at']) : null;
+                $cMin = $cAt ? (int) $cAt->diffInMinutes(now()) : null;
+                $cCli = $cAt && str_contains($cronLast['via'] ?? '', 'cron');
+            @endphp
+            <br><strong>Cron:</strong>
+            @if(!$cAt)<span class="bad">nu a rulat niciodată.</span> Sarcina din cPanel nu pornește sau dă eroare.
+            @elseif(!$cCli)<span class="bad">ultima rulare a fost din butonul de mai sus</span> ({{ $cAt->timezone('Europe/Chisinau')->format('d.m.Y H:i') }}), nu din cPanel. Sarcina din cPanel încă nu a rulat.
+            @elseif($cMin > 15)<span class="bad">ultima rulare acum {{ $cMin }} minute</span> ({{ $cAt->timezone('Europe/Chisinau')->format('d.m.Y H:i') }}). Ar trebui să ruleze la 5 minute.
+            @else<span class="ok">funcționează</span>: ultima rulare acum {{ $cMin }} {{ $cMin === 1 ? 'minut' : 'minute' }}, {{ $cronLast['tasks'] ?? 0 }} sarcini în {{ $cronLast['seconds'] ?? '?' }} s, PHP {{ $cronLast['php'] ?? '?' }}.
+            @endif
+            @if($cronLock) O rulare este în curs.@endif
+            @foreach(($cronLast['errors'] ?? []) as $e)<br><span class="bad">Eroare la „{{ $e['name'] }}”: {{ $e['error'] }}</span>@endforeach
+            <br>Comanda pentru cPanel → Cron Jobs, la 5 minute (<code>*/5 * * * *</code>):
+            <br><code style="word-break:break-all">{{ PHP_BINDIR }}/php {{ base_path('artisan') }} argento:cron >> {{ storage_path('logs/cron.log') }} 2>&1</code>
+            @if(!$cAt || !$cCli || $cMin > 15)
+            <br>Dacă nu pornește: 1) apăsați „Rulează sarcinile acum” ca să vedeți că aplicația le poate executa; 2) în cPanel folosiți comanda de mai sus exact așa, cu calea completă către PHP;
+            3) după 10 minute deschideți <code>storage/logs/cron.log</code>: dacă fișierul lipsește, sarcina nu este programată; dacă are o eroare, ea spune cauza. Aplicația cere PHP 8.2 sau mai nou și în cron.
+            @endif
         </div>
         <div class="c"><h3>Schimb cu 1C</h3>
             Adaptor activ: <strong>{{ $onec }}</strong> ·
