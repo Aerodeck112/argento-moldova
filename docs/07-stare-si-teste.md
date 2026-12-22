@@ -272,3 +272,8 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 
 - În **Utilizatori**, administratorul are butonul „Resetează 2FA” (în listă și în pagina de editare), vizibil doar la utilizatorii care au 2FA configurat. Șterge cheia și codurile de rezervă; la următoarea intrare în panou utilizatorul scanează un cod QR nou. Parola nu se schimbă. Acțiunea apare în jurnalul de audit.
 - Limită: un administrator care și-a pierdut el însuși telefonul are nevoie de alt administrator ca să i-o reseteze.
+
+## Panoul de control (0.6.9)
+
+- Prima pagină a panoului era goală (doar titlul). Acum arată: ce este de rezolvat acum (comenzi noi, oferte de transport, aprobări B2B, contabilitate, cereri de ofertă și de parteneriat, firme în așteptare, emailuri eșuate), vânzările de azi, din ultimele 7 și 30 de zile, ultimele 8 comenzi și, pentru administrator, starea sistemului (versiune, mod de probă sau live, ultima rulare a sarcinilor programate).
+- Vânzările sunt valoarea mărfii, fără transport și fără comenzile anulate sau refuzate, la fel ca în Tabloul de vânzări.
