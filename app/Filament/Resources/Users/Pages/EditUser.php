@@ -12,8 +12,7 @@ class EditUser extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [
-        ];
+        return [\App\Filament\Resources\Users\Tables\UsersTable::resetMfa()->record($this->getRecord())];
     }
 
     protected function handleRecordUpdate(\Illuminate\Database\Eloquent\Model $record, array $data): \Illuminate\Database\Eloquent\Model

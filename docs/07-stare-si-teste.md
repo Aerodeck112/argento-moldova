@@ -267,3 +267,8 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 
 - Pagina Sistem refuza arhivele de peste 12 MB („validation max file”): era limita implicită a componentei de încărcare. A fost ridicată la 200 MB. Rămâne valabilă limita de încărcare a serverului (PHP), dacă este mai mică.
 - Din acest motiv actualizarea GEBOL a fost livrată în două fișiere sub 12 MB: 0.6.6 (produsele și o parte din fotografii) și 0.6.7 (restul fotografiilor).
+
+## Resetarea autentificării în doi pași (0.6.8)
+
+- În **Utilizatori**, administratorul are butonul „Resetează 2FA” (în listă și în pagina de editare), vizibil doar la utilizatorii care au 2FA configurat. Șterge cheia și codurile de rezervă; la următoarea intrare în panou utilizatorul scanează un cod QR nou. Parola nu se schimbă. Acțiunea apare în jurnalul de audit.
+- Limită: un administrator care și-a pierdut el însuși telefonul are nevoie de alt administrator ca să i-o reseteze.

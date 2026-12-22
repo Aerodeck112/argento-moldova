@@ -137,3 +137,7 @@ Codurile care încep cu 373 sunt recunoscute ca fiind același articol cu cel de
 ## Paginile legale
 
 **Conținut → Pagini**: „Termeni și condiții”, „Politica de confidențialitate”, „Politica de cookie”. În text apar marcaje precum `[[identificare]]`, `[[contact]]`, `[[email]]`: ele sunt înlocuite la afișare cu datele din **Setări → Firmă**. Completați acolo IDNO-ul și adresa sediului și ele apar automat în toate cele trei pagini. Textele sunt marcate „de revizuit” până le confirmă un jurist.
+
+## Resetarea autentificării în doi pași (2FA)
+
+**Utilizatori** → la utilizatorul respectiv, **Resetează 2FA** → confirmați. Folosiți-o când cineva și-a schimbat sau pierdut telefonul ori nu a terminat configurarea. La următoarea intrare în panou i se cere să scaneze un cod QR nou cu aplicația de autentificare.
