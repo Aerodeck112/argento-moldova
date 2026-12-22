@@ -19,7 +19,7 @@ tar -C "$ROOT" \
   --exclude='./storage/logs/*' --exclude='./storage/framework/cache/data/*' --exclude='./storage/framework/sessions/*' --exclude='./storage/framework/views/*' \
   --exclude='./storage/app/onec-sim' --exclude='./storage/app/installed.lock' --exclude='./storage/install.secret' --exclude='./storage/app/backups' --exclude='./storage/app/wp-archive' --exclude=./arhiva-sit-vechi --exclude='./storage/app/private/*' \
   "${MEDIA_EXCLUDE[@]}" --exclude='.git' --exclude='./.phpunit.result.cache' --exclude='./vendor/*/*/tests' --exclude='./vendor/*/*/docs' \
-  --exclude='./bootstrap/cache/*.php' --exclude=./scripts --exclude=./.claude \
+  --exclude='./bootstrap/cache/*.php' --exclude='./public/media/ro' --exclude=./scripts --exclude=./.claude \
   -cf - . | tar -C "$APP" -xf -
 
 # pachetele de dezvoltare se elimină local, fără descărcări

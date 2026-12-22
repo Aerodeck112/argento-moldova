@@ -71,7 +71,8 @@ class GebolCatalog
         foreach (Product::query()->whereIn('wc_id', array_keys($keep))->get() as $p) {
             $p->rebuildSearchText();
         }
-        // fotografiile sunt livrate cu actualizarea: se verifică local, fără descărcare
+        // fotografiile sunt livrate cu aplicația (actualizările nu ating public/media, deci se copiază de aici)
+        $this->copyMedia();
         foreach (Media::query()->where('path', 'like', 'ro/%')->where('status', '!=', 'ok')->pluck('id')->chunk(200) as $chunk) {
             $this->verify($chunk->all());
         }
@@ -80,6 +81,24 @@ class GebolCatalog
         AuditLog::record('catalog.gebol_added', null, null, ['products' => count($products), 'variants' => count($variations), 'source' => 'maistor.ro', 'rate' => $data['rate']]);
 
         return ['added' => count($products), 'variants' => count($variations), 'skipped' => ''];
+    }
+
+    /** Copiază fotografiile livrate în public/media/ro; ce există deja rămâne neatins. */
+    private function copyMedia(): void
+    {
+        $from = database_path('data/gebol-media');
+        $to = app(MediaSync::class)->root().'/ro';
+        if (! is_dir($from)) {
+            return;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($from, \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            $dest = $to.'/'.ltrim(substr($f->getPathname(), strlen($from)), '/');
+            if (! is_file($dest)) {
+                @mkdir(dirname($dest), 0775, true);
+                @copy($f->getPathname(), $dest);
+            }
+        }
     }
 
     private function verify(array $ids): void
@@ -99,7 +118,7 @@ class GebolCatalog
             }
             $m->fill($main && $main[0]
                 ? ['status' => 'ok', 'error' => null, 'mime' => $main[0][0], 'width' => $main[0][1], 'height' => $main[0][2], 'bytes' => $main[1], 'sha256' => $main[2]]
-                : ['status' => 'missing', 'error' => 'Fișierul nu există în copia locală.'])->fill(['renditions' => $rend ?: null])->save();
+                : ['status' => 'pending', 'error' => null])->fill(['renditions' => $rend ?: null])->save();
         }
     }
 }

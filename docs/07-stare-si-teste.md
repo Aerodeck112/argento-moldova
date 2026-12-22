@@ -250,7 +250,7 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 
 ## Mănuși GEBOL din stoc, preluate de pe maistor.ro (0.6.6)
 
-- Adăugate **19 produse cu 50 de coduri**: mănușile GEBOL care sunt în lista de stoc din 22.12.2026, dar nu aveau pagină pe argento.md. Denumirea, descrierea și fotografiile (57, livrate cu actualizarea) sunt cele de pe maistor.ro din 22.12.2026.
+- Adăugate **19 produse cu 50 de coduri**: mănușile GEBOL care sunt în lista de stoc din 22.12.2026, dar nu aveau pagină pe argento.md. Denumirea, descrierea și fotografiile (57, livrate cu actualizarea și copiate la instalare în public/media/ro) sunt cele de pe maistor.ro din 22.12.2026.
 - **Preț = prețul de pe maistor.ro în lei românești × 4**, în MDL (ex.: 21,90 lei → 87,60 MDL). Cantitatea minimă și multiplul sunt cele de pe maistor.ro (de regulă 12 perechi).
 - Sunt incluse numai mărimile din lista de stoc. Tabelul tehnic arată mărimea, codul, acoperirea și ambalarea.
 - Se adaugă o singură dată, la instalare; după aceea prețurile și textele se administrează din panou și nu mai sunt suprascrise.

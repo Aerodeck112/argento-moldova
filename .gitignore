@@ -25,3 +25,4 @@ Thumbs.db
 
 # imaginile catalogului sunt versionate (copia sitului vechi)
 /dist/
+/public/media/ro/
