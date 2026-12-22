@@ -73,14 +73,25 @@ class GebolCatalog
         }
         // fotografiile sunt livrate cu aplicația (actualizările nu ating public/media, deci se copiază de aici)
         $this->copyMedia();
-        foreach (Media::query()->where('path', 'like', 'ro/%')->where('status', '!=', 'ok')->pluck('id')->chunk(200) as $chunk) {
-            $this->verify($chunk->all());
-        }
+        $this->refreshMedia();
         Category::query()->whereIn('id', array_values($catMap))->update(['is_active' => true]);
         app(CategoryImages::class)->fill();
         AuditLog::record('catalog.gebol_added', null, null, ['products' => count($products), 'variants' => count($variations), 'source' => 'maistor.ro', 'rate' => $data['rate']]);
 
         return ['added' => count($products), 'variants' => count($variations), 'skipped' => ''];
+    }
+
+    /** Copiază fotografiile livrate și le marchează pe cele ajunse la locul lor. Se poate rula oricând. @return int câte au rămas fără fișier */
+    public function refreshMedia(): int
+    {
+        $this->copyMedia();
+        $q = fn () => Media::query()->where('path', 'like', 'ro/%')->where(fn ($w) => $w->where('status', '!=', 'ok')->orWhere('renditions', 'like', '%"status":"missing"%')->orWhere('renditions', 'like', '%"status":"pending"%'));
+        foreach ($q()->pluck('id')->chunk(200) as $chunk) {
+            $this->verify($chunk->all());
+        }
+        app(CategoryImages::class)->fill();
+
+        return Media::query()->where('path', 'like', 'ro/%')->where('status', '!=', 'ok')->count();
     }
 
     /** Copiază fotografiile livrate în public/media/ro; ce există deja rămâne neatins. */

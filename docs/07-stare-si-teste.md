@@ -262,3 +262,8 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 - Prețurile sunt o conversie fixă ×4, nu un curs valutar; nu se actualizează singure când se schimbă prețul pe maistor.ro.
 - Cantitățile din stoc nu sunt încărcate: produsele apar „în stoc”, fără număr de bucăți.
 - Legătura „Fișă tehnică” din descriere duce la PDF-ul găzduit pe maistor.ro.
+
+## Limita de încărcare a actualizărilor (0.6.6 și 0.6.7)
+
+- Pagina Sistem refuza arhivele de peste 12 MB („validation max file”): era limita implicită a componentei de încărcare. A fost ridicată la 200 MB. Rămâne valabilă limita de încărcare a serverului (PHP), dacă este mai mică.
+- Din acest motiv actualizarea GEBOL a fost livrată în două fișiere sub 12 MB: 0.6.6 (produsele și o parte din fotografii) și 0.6.7 (restul fotografiilor).
