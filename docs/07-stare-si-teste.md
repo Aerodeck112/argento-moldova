@@ -247,3 +247,18 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 - O categorie sau subcategorie fără imagine (ori cu imaginea nedescărcată) primește fotografia unui produs publicat din ea sau din subcategoriile ei. Se preferă o fotografie nefolosită de altă categorie.
 - Se aplică la instalarea actualizării și apoi la fiecare rulare a sarcinilor programate, deci și categoriile noi se completează singure.
 - O imagine bună, pusă de administrator, nu se schimbă. O categorie fără niciun produs publicat cu fotografie rămâne cu desenul implicit.
+
+## Mănuși GEBOL din stoc, preluate de pe maistor.ro (0.6.6)
+
+- Adăugate **19 produse cu 50 de coduri**: mănușile GEBOL care sunt în lista de stoc din 22.12.2026, dar nu aveau pagină pe argento.md. Denumirea, descrierea și fotografiile (57, livrate cu actualizarea) sunt cele de pe maistor.ro din 22.12.2026.
+- **Preț = prețul de pe maistor.ro în lei românești × 4**, în MDL (ex.: 21,90 lei → 87,60 MDL). Cantitatea minimă și multiplul sunt cele de pe maistor.ro (de regulă 12 perechi).
+- Sunt incluse numai mărimile din lista de stoc. Tabelul tehnic arată mărimea, codul, acoperirea și ambalarea.
+- Se adaugă o singură dată, la instalare; după aceea prețurile și textele se administrează din panou și nu mai sunt suprascrise.
+- Corecturi de denumire față de sursă, după lista de stoc: „un fit comfort” → Uni Fit Comfort, „upcycled gip” → Upcycled Grip, „microrelax” → Microflex.
+
+### Limite reale
+
+- **4 coduri GEBOL din stoc nu există pe maistor.ro** și nu au fost adăugate: 709243G_SB și 709244G_SB (Nanoflex gri), 729513_09 și 729513_10 (Wet Guard albastru).
+- Prețurile sunt o conversie fixă ×4, nu un curs valutar; nu se actualizează singure când se schimbă prețul pe maistor.ro.
+- Cantitățile din stoc nu sunt încărcate: produsele apar „în stoc”, fără număr de bucăți.
+- Legătura „Fișă tehnică” din descriere duce la PDF-ul găzduit pe maistor.ro.

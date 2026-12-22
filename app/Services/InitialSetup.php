@@ -32,6 +32,11 @@ class InitialSetup
         if (Product::query()->count() === 0 && ($dir = self::snapshotDir())) {
             app(CatalogImporter::class)->run(new WooSnapshot($dir));
             $imported = true;
+            try {
+                app(GebolCatalog::class)->run();
+            } catch (\Throwable $e) {
+                report($e);
+            }
             AuditLog::record('system.initial_import', null, null, ['snapshot' => basename($dir), 'products' => Product::query()->count()]);
         }
         $media = null;

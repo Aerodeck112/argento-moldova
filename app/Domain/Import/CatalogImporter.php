@@ -32,6 +32,33 @@ final class CatalogImporter
     /** Câmpuri editoriale pe care administrarea le preia după lansare: importul nu le mai suprascrie dacă $preserveEditorial. */
     private const EDITORIAL = ['name', 'description', 'short_description', 'seo_title', 'seo_description'];
 
+    /** Prefixul căii fișierelor media: „wc/” pentru site-ul vechi, altul pentru completările din altă sursă. */
+    private string $mediaRoot = 'wc/';
+
+    /**
+     * Adaugă produse dintr-o altă sursă (aceeași structură Store API), fără să atingă restul catalogului.
+     * Fiecare produs își ia marca și categoriile din hărțile primite (id din sursă => id local).
+     */
+    public function supplement(array $products, array $variations, array $brandMap, array $catMap, string $source, string $mediaRoot): ImportRun
+    {
+        $this->items = [];
+        $this->counts = [];
+        $started = now();
+        $this->mediaRoot = $mediaRoot;
+        try {
+            DB::transaction(fn () => $this->importProducts($products, $variations, $brandMap, $catMap, false, true));
+        } finally {
+            $this->mediaRoot = 'wc/';
+        }
+        $run = ImportRun::query()->create(['source' => $source, 'dry_run' => false, 'status' => 'done', 'summary' => $this->summary(), 'started_at' => $started, 'finished_at' => now()]);
+        foreach (array_chunk($this->items, 500) as $chunk) {
+            ImportItem::query()->insert(array_map(fn ($i) => $i + ['import_run_id' => $run->id], $chunk));
+        }
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\SizeFinder::CACHE_KEY);
+
+        return $run;
+    }
+
     public function run(WooSnapshot $snap, bool $dryRun = false, bool $preserveEditorial = false): ImportRun
     {
         $this->items = [];
@@ -191,7 +218,8 @@ final class CatalogImporter
             return null;
         }
         $m = Media::query()->firstOrNew(['source_hash' => hash('sha256', $img['src'])]);
-        $rel = self::mediaPath($img['src']);
+        $path = fn (string $url) => $this->mediaRoot.substr(self::mediaPath($url), 3);
+        $rel = $path($img['src']);
         $rend = $m->renditions ?? [];
         // dimensiunile deja generate de WooCommerce: miniatura pătrată și o lățime medie
         $wanted = [];
@@ -207,7 +235,7 @@ final class CatalogImporter
         }
         foreach ($wanted as $k => $url) {
             if (($rend[$k]['source_url'] ?? null) !== $url) {
-                $rend[$k] = ['source_url' => $url, 'path' => self::mediaPath($url), 'status' => 'pending'];
+                $rend[$k] = ['source_url' => $url, 'path' => $path($url), 'status' => 'pending'];
             }
         }
         $attrs = ['source_url' => $img['src'], 'alt' => ($img['alt'] ?? '') !== '' ? $img['alt'] : null, 'renditions' => $rend ?: null];
@@ -232,7 +260,7 @@ final class CatalogImporter
         return 'wc/'.$p;
     }
 
-    private function importProducts(array $products, array $variations, array $brandMap, array $catMap, bool $preserveEditorial): void
+    private function importProducts(array $products, array $variations, array $brandMap, array $catMap, bool $preserveEditorial, bool $partial = false): void
     {
         $varsByParent = collect($variations)->groupBy('parent');
         $catDepth = Category::query()->pluck('depth', 'id');
@@ -371,6 +399,9 @@ final class CatalogImporter
             $m->refreshPriceRange();
         }
 
+        if ($partial) {
+            return; // completare: restul catalogului nu se atinge
+        }
         // produse dispărute din sursă
         $ids = array_column($products, 'id');
         foreach (Product::query()->whereNotNull('wc_id')->whereNotIn('wc_id', $ids)->where('status', 'published')->get() as $gone) {

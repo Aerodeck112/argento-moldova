@@ -110,7 +110,7 @@ class HomeSliderTest extends TestCase
         $this->assertSame(0, Product::query()->count());
         $r = app(\App\Services\InitialSetup::class)->run();
         $this->assertTrue($r['imported']);
-        $this->assertSame(533, $r['products']);
+        $this->assertSame(552, $r['products']);   // 533 din site-ul vechi + 19 produse GEBOL din stoc
         $this->assertGreaterThan(700, \App\Models\Media::query()->where('status', 'ok')->count());
         $this->assertFalse(app(\App\Services\InitialSetup::class)->run()['imported']);
         $this->get('/produs/cleste-cu-taiere-laterala/')->assertOk()->assertSee('119MSTCLD160');
