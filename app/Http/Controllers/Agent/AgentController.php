@@ -163,6 +163,7 @@ class AgentController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:32'],
             'contact_name' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:190'],
             'source' => ['required', 'string', 'max:100'],
             'potential' => ['nullable', Rule::in(['mic', 'mediu', 'mare'])],
             'space_available' => ['nullable', Rule::in(['1', '0'])],
@@ -233,6 +234,7 @@ class AgentController extends Controller
             'interests' => ['nullable', 'string', 'max:1000'],
             'objections' => ['nullable', 'string', 'max:1000'],
             'contact' => ['nullable', 'string', 'max:255'],
+            'client_email' => ['nullable', 'email', 'max:190'],
             'payment_promise_on' => ['nullable', 'date'],
             'payment_promise_mdl' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'return_on' => ['nullable', 'date'],
@@ -274,6 +276,17 @@ class AgentController extends Controller
             'return_on' => $data['return_on'] ?? null,
         ]);
         $this->files->store('visit', $visit->id, $request->file('photos', []), $u);
+        // adresa de email notată la vizită se salvează la client; un câmp gol nu șterge adresa existentă
+        if (filled($data['client_email'] ?? null)) {
+            $email = mb_strtolower(trim($data['client_email']));
+            if ($company && $company->contact_email !== $email) {
+                AuditLog::record('company.email', $company, ['contact_email' => $company->contact_email], ['contact_email' => $email, 'visit_id' => $visit->id]);
+                $company->update(['contact_email' => $email]);
+            } elseif (! $company && $prospect && $prospect->email !== $email) {
+                AuditLog::record('prospect.email', $prospect, ['email' => $prospect->email], ['email' => $email, 'visit_id' => $visit->id]);
+                $prospect->update(['email' => $email]);
+            }
+        }
 
         if ($visit->prospect_id && in_array($prospect->status, ['new', 'approved'], true)) {
             $prospect->update(['status' => 'visited']);
@@ -534,6 +547,20 @@ class AgentController extends Controller
     }
 
     // ---------------------------------------------------------------- Contracte
+
+    /** Agentul notează sau corectează adresa de email a unui client din portofoliul său. */
+    public function clientEmail(Request $request, int $company)
+    {
+        $c = $this->companies($request->user())->findOrFail($company);
+        $data = $request->validate(['contact_email' => ['nullable', 'email', 'max:190']], ['contact_email.email' => 'Adresa de email nu pare corectă.']);
+        $email = filled($data['contact_email'] ?? null) ? mb_strtolower(trim($data['contact_email'])) : null;
+        if ($c->contact_email !== $email) {
+            AuditLog::record('company.email', $c, ['contact_email' => $c->contact_email], ['contact_email' => $email]);
+            $c->update(['contact_email' => $email]);
+        }
+
+        return go('/agent/clienti/'.$c->id.'/')->with('status', $email ? 'Adresa de email a fost salvată.' : 'Adresa de email a fost ștearsă.');
+    }
 
     public function contractStore(Request $request, int $company)
     {

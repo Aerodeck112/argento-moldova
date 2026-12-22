@@ -234,3 +234,10 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 - **IDNO-ul lipsește** din Setări → Firmă, deci nu apare în texte. Nu apar nici contul bancar și programul de lucru.
 - Adresa din texte este cea a depozitului din setări; dacă sediul juridic este altul, trebuie corectat în Setări → Firmă.
 - Paginile „Despre noi” și „Suport clienți” rămân nepublicate (aveau text comercial vechi); site-ul folosește paginile proprii construite în platformă.
+
+## Adresa de email a clientului în aplicația agentului (0.6.4)
+
+- **Client nou**: câmp „Adresă de email” (opțional) în formularul de prospect.
+- **Client existent**: pe pagina clientului, câmp cu buton „Salvează”; agentul poate nota, corecta sau șterge adresa numai la clienții din portofoliul său.
+- **Vizită**: câmp „Adresa de email a clientului”, precompletat cu adresa cunoscută; o adresă nouă se salvează la client sau la prospect, iar câmpul gol nu șterge nimic.
+- Fiecare schimbare se înregistrează în jurnalul de audit. Adresa notată de agent nu abonează clientul la emailuri comerciale.

@@ -49,3 +49,7 @@ Condiții și expunere, facturi deschise, puncte, ultimele vizite și comenzi, s
 
 ## Mașina de firmă
 Trimiteți săptămânal pozele mașinii. Vineri la 17:00 primiți o notificare dacă lipsesc; termenul este luni la 09:00, după care raportul apare „întârziat” la administrator. Dacă pozele sunt refuzate, vedeți motivul și trimiteți altele.
+
+## Adresa de email a clientului
+
+O puteți nota în trei locuri: la **Client nou**, pe pagina unui client din **Clienți** (câmpul de sus, apoi „Salvează”) și în formularul de **Vizită**. La vizită, dacă lăsați câmpul gol, adresa deja salvată rămâne.

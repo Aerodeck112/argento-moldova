@@ -4,6 +4,12 @@
 <h1>{{ $c->name }}</h1>
 <p class="mut sm">IDNO <span class="mono">{{ $c->idno }}</span>@if($c->contact_phone) · <a href="tel:{{ preg_replace('/[^+0-9]/', '', $c->contact_phone) }}">{{ $c->contact_phone }}</a>@endif
   @if($c->status !== 'approved') · <span class="tag yel">firma nu este aprobată pentru comenzi</span>@endif</p>
+<form class="card" method="post" action="{{ u('/agent/clienti/'.$c->id.'/email') }}">@csrf
+  <div class="f" style="margin:0"><label for="contact_email">Adresa de email a clientului</label>
+    <div style="display:flex;gap:8px"><input type="email" id="contact_email" name="contact_email" value="{{ old('contact_email', $c->contact_email) }}" maxlength="190" autocomplete="off" inputmode="email" autocapitalize="none" placeholder="magazin@exemplu.md" style="flex:1;min-width:0"><button class="btn k" style="width:auto;flex:none">Salvează</button></div>
+    @error('contact_email')<p class="err sm">{{ $message }}</p>@enderror
+    @if($c->contact_email)<p class="mut sm" style="margin:6px 0 0"><a href="mailto:{{ $c->contact_email }}">Scrie un email</a></p>@endif</div>
+</form>
 <div class="btn-row"><a class="btn" href="{{ u('/agent/vizita/') }}?firma={{ $c->id }}">Vizită</a><a class="btn k" href="{{ u('/agent/comanda/') }}?firma={{ $c->id }}">Comandă</a></div>
 
 <section class="card"><h2>Condiții și expunere</h2>

@@ -117,6 +117,37 @@ class AgentFieldTest extends TestCase
         $this->actingAs($this->user('admin'))->get("/fisier-teren/{$f->id}/")->assertOk();
     }
 
+    public function test_agent_notes_client_email_for_new_and_existing_clients(): void
+    {
+        [$c] = $this->company('1003600000031', ['agent_id' => $this->agent->id, 'contact_email' => null]);
+        [$theirs] = $this->company('1003600000032', ['agent_id' => $this->other->id]);
+        $this->actingAs($this->agent);
+
+        // client nou: câmpul există și adresa se salvează
+        $this->get('/agent/client-nou/')->assertOk()->assertSee('name="email"', false);
+        $this->post('/agent/client-nou', $this->prospectData(['email' => 'nu-e-adresa']))->assertSessionHasErrors('email');
+        $this->post('/agent/client-nou', $this->prospectData(['email' => 'magazin@construct.md']))->assertRedirect();
+        $p = \App\Models\Prospect::query()->where('name', 'Magazin Construct')->firstOrFail();
+        $this->assertSame('magazin@construct.md', $p->email);
+
+        // client existent: de pe pagina lui
+        $this->get("/agent/clienti/{$c->id}/")->assertOk()->assertSee('name="contact_email"', false);
+        $this->post("/agent/clienti/{$c->id}/email", ['contact_email' => 'gresit'])->assertSessionHasErrors('contact_email');
+        $this->post("/agent/clienti/{$c->id}/email", ['contact_email' => ' Achizitii@Firma.md '])->assertRedirect();
+        $this->assertSame('achizitii@firma.md', $c->fresh()->contact_email);
+        $this->post("/agent/clienti/{$theirs->id}/email", ['contact_email' => 'x@y.md'])->assertNotFound();
+
+        // la vizită: adresa nouă se salvează, câmpul gol nu o șterge
+        $this->post('/agent/vizita', $this->visitData(['company_id' => $c->id, 'client_email' => 'nou@firma.md']))->assertRedirect();
+        $this->assertSame('nou@firma.md', $c->fresh()->contact_email);
+        $this->post('/agent/vizita', $this->visitData(['company_id' => $c->id, 'client_email' => '']))->assertRedirect();
+        $this->assertSame('nou@firma.md', $c->fresh()->contact_email);
+        $this->get("/agent/vizita/?prospect={$p->id}")->assertOk()->assertSee('magazin@construct.md');
+        $this->post('/agent/vizita', $this->visitData(['prospect_id' => $p->id, 'client_email' => 'altul@construct.md']))->assertRedirect();
+        $this->assertSame('altul@construct.md', $p->fresh()->email);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'company.email']);
+    }
+
     private function prospectData(array $over = []): array
     {
         return array_merge(['name' => 'Magazin Construct', 'sector' => 'magazin_materiale', 'district' => 'Orhei', 'locality_name' => 'Orhei', 'address' => 'str. Vasile Lupu 12',

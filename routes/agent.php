@@ -8,6 +8,7 @@ Route::middleware('role:agent')->prefix('agent')->group(function () {
     Route::get('/', [A::class, 'index']);
     Route::get('/clienti', [A::class, 'clients']);
     Route::get('/clienti/{company}', [A::class, 'client'])->whereNumber('company');
+    Route::post('/clienti/{company}/email', [A::class, 'clientEmail'])->whereNumber('company')->middleware('throttle:60,1,a4');
     Route::post('/clienti/{company}/contract', [A::class, 'contractStore'])->whereNumber('company');
     Route::post('/clienti/{company}/conditii', [A::class, 'termsPropose'])->whereNumber('company');
     Route::get('/zona', [A::class, 'zone']);

@@ -32,6 +32,8 @@
   <div class="f"><label for="interests">Produse de interes</label><input type="text" id="interests" name="interests" value="{{ old('interests') }}" maxlength="1000"></div>
   <div class="f"><label for="objections">Obiecții</label><input type="text" id="objections" name="objections" value="{{ old('objections') }}" maxlength="1000"></div>
   <div class="f"><label for="contact">Cu cine ați vorbit</label><input type="text" id="contact" name="contact" value="{{ old('contact') }}" maxlength="255"></div>
+  <div class="f"><label for="client_email">Adresa de email a clientului</label><input type="email" id="client_email" name="client_email" value="{{ old('client_email', $company?->contact_email ?? $prospect?->email) }}" maxlength="190" autocomplete="off" inputmode="email" autocapitalize="none" placeholder="magazin@exemplu.md">
+    <p class="mut sm" style="margin:4px 0 0">Dacă o completați sau o schimbați, se salvează la client. Lăsați gol dacă nu o știți.</p>@error('client_email')<p class="err sm">{{ $message }}</p>@enderror</div>
   <div class="g2"><div class="f"><label for="payment_promise_on">Promisiune de plată la</label><input type="date" id="payment_promise_on" name="payment_promise_on" value="{{ old('payment_promise_on') }}"></div>
     <div class="f"><label for="payment_promise_mdl">Sumă promisă (MDL)</label><input type="number" id="payment_promise_mdl" name="payment_promise_mdl" value="{{ old('payment_promise_mdl') }}" min="0" step="0.01" inputmode="decimal"></div></div>
   <div class="f"><label for="return_on">Data de revenire</label><input type="date" id="return_on" name="return_on" value="{{ old('return_on') }}"><small>Creează automat o sarcină de vizită la acea dată.</small></div>
