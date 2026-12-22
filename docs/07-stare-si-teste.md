@@ -219,3 +219,18 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 - 35 de coduri cu 373 nu au un corespondent unic pe site (de exemplu 373180 025Z/1.5) și sunt între cele 294.
 - Cantitățile din listă nu au fost încărcate ca stoc: stocul vine din 1C.
 - Codul afișat pe site rămâne cel vechi (103…), nu cel cu 373. Căutarea după codul cu 373 deschide articolul corect.
+
+## Lista de stoc aplicată automat și pagini legale pentru Argento Metal SRL (0.6.3)
+
+- **Lista de stoc se aplică singură la instalarea actualizării**, o singură dată: pe site rămân doar articolele din lista din 22.12.2026. Dacă lista nu se potrivește cu magazinul (sub 10% din variante), nu se schimbă nimic. Se poate anula din Catalog → Asortiment din stoc.
+- **Termeni și condiții, Politica de confidențialitate, Politica de cookie** au fost rescrise pentru Argento Metal SRL și Republica Moldova. Textele vechi erau ale site-ului maistor.ro (SC Euro Narcis SRL, legislația din România). Denumirea, IDNO-ul, adresa, telefonul și emailul se completează din Setări → Firmă.
+- Politica de cookie descrie exact cookie-urile pe care le pune site-ul (coș, sesiune, protecția formularelor, „ține-mă minte”). Site-ul nu are cookie-uri de analiză sau de publicitate.
+- Pagina „Formularele de colectare de date” (o notă internă a vechiului site) și articolele de blog care vorbesc în numele „Maistor” sunt ascunse până la rescriere. Pe copia locală asta înseamnă 7 din 8 articole.
+- La o instalare nouă, importul catalogului folosește de la început textele Argento.
+
+### Limite reale
+
+- **Textele legale nu au fost verificate de un jurist.** Sunt marcate „de revizuit” în panou. Trebuie confirmate în special: termenul și costul returnării, garanția, durata de păstrare a datelor și temeiul pentru emailurile către firme.
+- **IDNO-ul lipsește** din Setări → Firmă, deci nu apare în texte. Nu apar nici contul bancar și programul de lucru.
+- Adresa din texte este cea a depozitului din setări; dacă sediul juridic este altul, trebuie corectat în Setări → Firmă.
+- Paginile „Despre noi” și „Suport clienți” rămân nepublicate (aveau text comercial vechi); site-ul folosește paginile proprii construite în platformă.

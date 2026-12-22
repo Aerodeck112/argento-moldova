@@ -96,6 +96,29 @@ class AssortmentTest extends TestCase
         $this->get('/admin/stock-assortment')->assertOk()->assertSee('1227 coduri')->assertSee('Aplică lista pe site');
     }
 
+    public function test_update_migration_applies_the_list_once_and_never_empties_a_shop_that_does_not_match(): void
+    {
+        $m = require database_path('migrations/2026_12_22_000150_apply_stock_list.php');
+        $other = $this->variant(1000, ['sku' => 'ALTCEVA 001']);
+        $m->up();                                             // lista nu se potrivește cu acest magazin: nu se schimbă nimic
+        $this->assertTrue($other->fresh()->is_active);
+        $this->assertNull(Setting::get('assortment_last'));
+
+        $codes = array_slice(array_column(app(Assortment::class)->read(base_path(Assortment::BUNDLED)), 'code'), 0, 30);
+        $kept = array_map(fn ($c) => $this->variant(1000, ['sku' => $c]), $codes);
+        $noVariants = \App\Models\Product::query()->forceCreate(['name' => 'Fără variante', 'slug' => 'fara-variante', 'type' => 'simple', 'status' => 'published']);
+        $m->up();
+        $this->assertFalse($other->fresh()->is_active);
+        $this->assertSame('archived', $other->product->fresh()->status);
+        $this->assertSame('archived', $noVariants->fresh()->status);
+        $this->assertTrue($kept[0]->fresh()->is_active);
+        $this->assertSame(30, \App\Models\Product::query()->published()->count());
+
+        $late = $this->variant(1000, ['sku' => 'ADAUGAT DUPA 001']);   // a doua rulare nu mai atinge nimic
+        $m->up();
+        $this->assertTrue($late->fresh()->is_active);
+    }
+
     public function test_search_by_moldova_code_opens_the_article(): void
     {
         $v = $this->variant(1000, ['sku' => '103946 000']);

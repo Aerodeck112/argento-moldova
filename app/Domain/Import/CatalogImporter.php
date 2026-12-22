@@ -404,10 +404,17 @@ final class CatalogImporter
     private function importPages(array $pages, array $posts): void
     {
         $system = ['magazin', 'cos', 'finalizare', 'contul-meu', 'favorite', 'compara', 'urmarire-comanda', 'blog', 'sample-page', 'acasa-maistor', 'maistor-build-and-connect-magyar', 'discount-maistor'];
-        $commercial = ['plata-si-livrare', 'suport-clienti', 'despre-noi', 'regulament-tombola'];
+        $commercial = ['plata-si-livrare', 'suport-clienti', 'despre-noi', 'regulament-tombola', 'formularele-de-colectare-de-date-de-pe-website'];
         foreach ($pages as $pg) {
             if (in_array($pg['slug'], $system, true)) {
                 $this->log('page', $pg['id'], null, 'skipped', 'info', null, "Pagină de sistem/constructor („{$pg['slug']}”): reconstruită în platformă, nu importată.");
+
+                continue;
+            }
+            // paginile legale ale vechiului site vorbesc în numele altei firme: se folosesc textele Argento livrate cu aplicația
+            if (isset(\App\Support\Legal::PAGES[$pg['slug']])) {
+                Page::query()->firstOrCreate(['slug' => $pg['slug']], ['wc_id' => $pg['id'], 'title' => \App\Support\Legal::PAGES[$pg['slug']], 'body' => \App\Support\Legal::source($pg['slug']), 'is_published' => true, 'needs_review' => true]);
+                $this->log('page', $pg['id'], null, 'skipped', 'info', null, "Pagina legală „{$pg['slug']}”: text propriu Argento, nu cel importat.");
 
                 continue;
             }
@@ -436,7 +443,9 @@ final class CatalogImporter
             $slug = 'blog/'.$post['slug'];
             $this->upsert($m, [
                 'slug' => $slug, 'title' => html_entity_decode($post['title']['rendered'] ?? $post['slug'], ENT_QUOTES | ENT_HTML5),
-                'body' => self::sanitize($post['content']['rendered'] ?? ''), 'is_published' => true,
+                'body' => $body = self::sanitize($post['content']['rendered'] ?? ''),
+                // un articol care vorbește în numele vechiului magazin rămâne nepublicat până la rescriere
+                'is_published' => ! ($old = (bool) preg_match('/maistor|euro\s*narcis/iu', strip_tags(($post['title']['rendered'] ?? '').' '.$body))), 'needs_review' => $old,
             ], 'page', $post['id']);
             $from = Redirect::normalize(parse_url($post['link'], PHP_URL_PATH) ?: '');
             if ($from !== '/'.$slug) {

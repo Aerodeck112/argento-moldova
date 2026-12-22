@@ -144,6 +144,11 @@ class Assortment
             $per[$v->product_id]['keep'] += isset($keep[$v->id]) ? 1 : 0;
         }
 
+        // un produs publicat fără nicio variantă nu are cod, deci nu poate fi în listă
+        foreach (Product::query()->published()->doesntHave('variants')->pluck('id') as $id) {
+            $per[$id] = ['all' => 0, 'keep' => 0];
+        }
+
         return [
             'list' => count($list), 'exact' => $exact, 'md' => $md, 'missing' => $missing,
             'keep' => array_keys($keep),

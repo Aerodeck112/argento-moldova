@@ -133,3 +133,7 @@ Rezultatele nu sunt imediate și nu pot fi garantate: indexarea durează de obic
 4. „Anulează ultima aplicare” readuce exact ce s-a scos.
 
 Codurile care încep cu 373 sunt recunoscute ca fiind același articol cu cel de pe site. Produsele scoase rămân în panou ca „Arhivat” și pot fi republicate individual din Catalog → Produse.
+
+## Paginile legale
+
+**Conținut → Pagini**: „Termeni și condiții”, „Politica de confidențialitate”, „Politica de cookie”. În text apar marcaje precum `[[identificare]]`, `[[contact]]`, `[[email]]`: ele sunt înlocuite la afișare cu datele din **Setări → Firmă**. Completați acolo IDNO-ul și adresa sediului și ele apar automat în toate cele trei pagini. Textele sunt marcate „de revizuit” până le confirmă un jurist.
