@@ -122,3 +122,14 @@ Rezultatele nu sunt imediate și nu pot fi garantate: indexarea durează de obic
 ## Tabloul de vânzări
 
 **Comenzi → Tablou de vânzări**. Alegeți perioada sus. „Vânzări” înseamnă valoarea mărfii, fără transport și fără comenzile anulate sau refuzate. Lista „Firme care nu au mai comandat” este lista de sunat a săptămânii: sunt firme aprobate, ordonate după cât au cumpărat până acum.
+
+## Asortiment din stoc
+
+**Catalog → Asortiment din stoc** păstrează pe site doar produsele din lista de stoc.
+
+1. Pagina arată comparația: câte coduri s-au găsit, câte variante și produse ar fi scoase, ce coduri din stoc nu au pagină pe site.
+2. „Încarcă altă listă” primește un fișier Excel sau CSV cu „denumire, cod” în prima coloană (exportul din contabilitate) sau doar codul. Încărcarea nu schimbă nimic.
+3. „Aplică lista pe site” scoate din magazin tot ce nu este în listă. Trebuie să scrieți APLICA.
+4. „Anulează ultima aplicare” readuce exact ce s-a scos.
+
+Codurile care încep cu 373 sunt recunoscute ca fiind același articol cu cel de pe site. Produsele scoase rămân în panou ca „Arhivat” și pot fi republicate individual din Catalog → Produse.

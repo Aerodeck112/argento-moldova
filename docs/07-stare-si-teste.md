@@ -198,3 +198,24 @@ Construit și verificat (teste automate + browser la 1366 și 390 px):
 Panou → Sistem arată acum când a rulat ultima dată cron-ul, de unde (cPanel sau buton), câte sarcini și ce erori au fost, plus comanda completă pentru cPanel, cu calea către PHP și cu jurnal în `storage/logs/cron.log`. Butonul „Rulează sarcinile acum” execută o dată aceleași sarcini. Înainte, panoul afișa doar „nicio rulare în curs”, din care nu se putea ști dacă sarcina din cPanel pornește.
 
 Limită: calea către PHP din comanda afișată este cea a PHP-ului care servește site-ul; pe unele găzduiri varianta pentru linia de comandă are altă cale. Nu a fost verificat pe serverul real.
+
+## Asortiment după lista de stoc din Republica Moldova (0.6.2)
+
+Lista de stoc primită pe 22.12.2026 are 1.227 de coduri. Comparată cu site-ul (533 de produse, 2.011 variante):
+
+- 933 de coduri există pe site: 828 cu același cod, 105 prin codul pentru Moldova (373 în locul primelor trei cifre, de exemplu 373946 000 = 103946 000);
+- 1.077 de variante de pe site nu sunt în listă: 305 produse întregi și variante din alte 84 de produse;
+- 294 de coduri din stoc nu au pagină pe site.
+
+Panou → Catalog → „Asortiment din stoc” arată comparația și, la „Aplică lista pe site”, scoate tot ce nu este în listă. Se poate încărca o listă nouă (Excel sau CSV) oricând.
+
+Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 934 de variante; produsele scoase dau 404, nu apar în căutare, în harta site-ului și nu pot fi puse în coș; 9 categorii rămase goale sunt ascunse; anularea readuce exact ce s-a scos.
+
+### Limite reale
+
+- **Nimic nu este șters fizic.** Variantele sunt dezactivate și produsele arhivate, ca să rămână întregi comenzile vechi și ca operația să poată fi anulată. Pentru vizitator efectul este același cu ștergerea.
+- Pe serverul firmei lista **nu este aplicată încă**: se aplică din panou, după instalarea actualizării.
+- Cele 294 de coduri fără pagină nu au fost adăugate: lista nu conține prețuri, descrieri sau fotografii.
+- 35 de coduri cu 373 nu au un corespondent unic pe site (de exemplu 373180 025Z/1.5) și sunt între cele 294.
+- Cantitățile din listă nu au fost încărcate ca stoc: stocul vine din 1C.
+- Codul afișat pe site rămâne cel vechi (103…), nu cel cu 373. Căutarea după codul cu 373 deschide articolul corect.

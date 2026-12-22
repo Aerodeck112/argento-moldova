@@ -50,7 +50,7 @@ class Product extends Model
     {
         $n = fn (?string $x) => \App\Domain\Catalog\SearchNormalizer::normalize((string) $x);
         $parts = [$n($this->name), $n($this->brand?->name), $n($this->categories()->pluck('name')->join(' ')), $n($this->keywords)];
-        foreach ($this->variants()->get() as $v) {
+        foreach ($this->variants()->where('is_active', true)->get() as $v) {   // codurile scoase din asortiment nu mai sunt găsite
             $parts[] = $n($v->sku);
             $parts[] = mb_strtolower(preg_replace('/\s+/', '', (string) $v->sku) ?? '');
             $parts[] = $n($v->label);

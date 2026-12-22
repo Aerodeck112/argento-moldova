@@ -98,6 +98,11 @@ class CatalogController extends Controller
             // cod exact (cu sau fără spații) => direct la produs
             $compact = mb_strtoupper(preg_replace('/\s+/', '', $q) ?? '');
             $exact = Variant::query()->where('is_active', true)->whereRaw("REPLACE(UPPER(sku), ' ', '') = ?", [$compact])->with('product')->first();
+            // codul pentru Republica Moldova (373 în față) al aceluiași articol
+            if (! $exact && str_starts_with($compact, '373') && strlen($compact) > 6) {
+                $md = Variant::query()->where('is_active', true)->whereRaw("SUBSTRING(REPLACE(UPPER(sku), ' ', ''), 4) = ?", [substr($compact, 3)])->with('product')->limit(2)->get();
+                $exact = $md->count() === 1 ? $md->first() : null;
+            }
             if ($exact && $exact->product?->status === 'published' && ! $request->has('page')) {
                 return redirect($exact->product->url().'#sku-'.rawurlencode((string) $exact->sku));
             }
