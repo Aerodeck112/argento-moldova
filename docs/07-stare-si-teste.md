@@ -241,3 +241,9 @@ Verificat pe copia locală: după aplicare rămân 228 de produse publicate cu 9
 - **Client existent**: pe pagina clientului, câmp cu buton „Salvează”; agentul poate nota, corecta sau șterge adresa numai la clienții din portofoliul său.
 - **Vizită**: câmp „Adresa de email a clientului”, precompletat cu adresa cunoscută; o adresă nouă se salvează la client sau la prospect, iar câmpul gol nu șterge nimic.
 - Fiecare schimbare se înregistrează în jurnalul de audit. Adresa notată de agent nu abonează clientul la emailuri comerciale.
+
+## Imagini la toate categoriile (0.6.5)
+
+- O categorie sau subcategorie fără imagine (ori cu imaginea nedescărcată) primește fotografia unui produs publicat din ea sau din subcategoriile ei. Se preferă o fotografie nefolosită de altă categorie.
+- Se aplică la instalarea actualizării și apoi la fiecare rulare a sarcinilor programate, deci și categoriile noi se completează singure.
+- O imagine bună, pusă de administrator, nu se schimbă. O categorie fără niciun produs publicat cu fotografie rămâne cu desenul implicit.
